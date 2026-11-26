@@ -1,0 +1,1888 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SWITCH 56 — Day-by-day tracker</title>
+<script>
+(function () {
+  var t = "dark";
+  try { var s = JSON.parse(localStorage.getItem("switch56.v2")); if (s && s.theme) t = s.theme; } catch (e) { }
+  document.documentElement.dataset.theme = t;
+})();
+</script>
+<style>
+:root{
+  --bg:#07070a; --panel:#111118; --panel2:#171720; --line:#24242f;
+  --text:#f4f1e8; --muted:#9694a3;
+  --dsa:#ff6b3d; --spring:#8b6cff; --java:#3bc9f5; --build:#c8ff4d;
+  --career:#ffb020; --sql:#2dd4bf; --review:#f472b6;
+  --card-a:#16161e; --card-b:#0d0d13; --ringbg:#1e1e28; --track:#23232e;
+  --topbar:rgba(7,7,10,.72); --chip:rgba(255,255,255,.055); --chip-line:rgba(255,255,255,.08);
+  --radius:18px; --max:1280px;
+}
+html[data-theme="light"]{
+  --bg:#f7f5ef; --panel:#fffefb; --panel2:#f1eee5; --line:#e0dacb;
+  --text:#191820; --muted:#6d6a78;
+  --dsa:#d9481f; --spring:#5f3fd6; --java:#0a7d9c; --build:#5d7a00;
+  --career:#a86200; --sql:#0e8375; --review:#bb2f70;
+  --card-a:#ffffff; --card-b:#fbf9f2; --ringbg:#e7e1d3; --track:#e7e2d5;
+  --topbar:rgba(247,245,239,.82); --chip:rgba(0,0,0,.045); --chip-line:rgba(0,0,0,.08);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+  font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(900px 520px at 10% -12%,rgba(139,108,255,.18),transparent 62%),
+    radial-gradient(820px 520px at 94% -8%,rgba(255,107,61,.14),transparent 62%);
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.028;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+a{color:inherit}
+button{font:inherit}
+h1,h2,h3{margin:0;letter-spacing:-.03em}
+p{margin:0}
+.wrap{width:min(var(--max),calc(100% - 40px));margin:auto;position:relative;z-index:1}
+.topline{position:fixed;top:0;left:0;height:2px;width:0%;z-index:80;
+  background:linear-gradient(90deg,var(--dsa),var(--career),var(--build));transition:width .4s ease}
+.topbar{position:sticky;top:0;z-index:60;background:var(--topbar);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topbar-in{width:min(var(--max),calc(100% - 40px));margin:auto;height:62px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{font-weight:800;letter-spacing:-.05em;font-size:1.05rem;text-decoration:none}
+.brand span{color:var(--build)}
+.topmid{display:flex;align-items:center;gap:10px;margin-left:auto;margin-right:10px}
+.pill{font-size:.72rem;font-weight:700;letter-spacing:.02em;padding:5px 10px;border-radius:999px;
+  border:1px solid rgba(255,176,32,.35);color:var(--career);background:rgba(255,176,32,.08);white-space:nowrap}
+.pill.zero{color:var(--muted);border-color:var(--line);background:transparent}
+.reset{font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.iconbtn{position:relative;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);
+  color:var(--text);cursor:pointer;display:grid;place-items:center;font-size:1rem}
+.nbadge{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;
+  background:var(--build);color:#0b0b0f;font-size:.56rem;font-weight:800;display:grid;place-items:center;
+  line-height:1;letter-spacing:-.02em}
+.iconbtn:hover{border-color:var(--muted)}
+.hero{padding:56px 0 18px;display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:end}
+.eyebrow{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+.bignum{font-size:clamp(4rem,9vw,7.2rem);line-height:.85;margin:10px 0 0;font-weight:800;
+  background:linear-gradient(100deg,#fff 20%,var(--career) 75%,var(--dsa));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.bignum .of{font-size:.3em;color:var(--muted);-webkit-text-fill-color:var(--muted);margin-left:6px;letter-spacing:-.02em}
+.focus{font-size:clamp(1.05rem,1.8vw,1.3rem);font-weight:600;margin-top:16px;max-width:30ch;line-height:1.3}
+.date{color:var(--muted);font-size:.88rem;margin-top:8px}
+.quote{margin-top:26px;padding:16px 18px 14px;border-left:2px solid var(--career);
+  background:linear-gradient(90deg,rgba(255,176,32,.09),transparent);border-radius:0 14px 14px 0;max-width:54ch}
+.quote p{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:1.02rem;color:#ece8db;line-height:1.45}
+.qmark{font-family:Georgia,serif;font-size:2rem;line-height:.6;color:var(--career);opacity:.6}
+.qfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;
+  font-size:.74rem;color:var(--muted)}
+.linkbtn{background:none;border:0;color:var(--muted);cursor:pointer;padding:0;font-size:inherit;text-decoration:underline;text-underline-offset:3px}
+.linkbtn:hover{color:var(--text)}
+.navrow{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;
+  padding:9px 13px;font-size:.8rem;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--muted);background:var(--panel2)}
+.btn-primary{background:var(--build);border-color:var(--build);color:#0b0b0f}
+.btn-primary:hover{background:#d7ff74}
+.btn.danger{color:#ff8f8f;border-color:rgba(255,107,107,.35)}
+.hero-right{display:flex;flex-direction:column;align-items:stretch;gap:16px}
+.ringwrap{position:relative;width:168px;height:168px;align-self:center}
+.ring{width:100%;height:100%;transform:rotate(-90deg)}
+.ringbg{fill:none;stroke:var(--ringbg);stroke-width:9}
+.ringfg{fill:none;stroke:url(#g);stroke-width:9;stroke-linecap:round;
+  stroke-dasharray:326.7;stroke-dashoffset:326.7;transition:stroke-dashoffset .5s ease}
+.ringlabel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ringlabel b{font-size:2rem;letter-spacing:-.04em}
+.ringlabel span{font-size:.68rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.stat b{display:block;font-size:1.15rem;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stat span{font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.todayload{text-align:center;font-size:.78rem;color:var(--muted)}
+.rowsecc{padding:26px 0 4px}
+.rowhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:12px}
+.rowhead h2{font-size:1.3rem;letter-spacing:-.03em}
+.sub{color:var(--muted);font-size:.8rem;margin-top:3px}
+.arrows{display:flex;gap:6px}
+.arrows button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--panel);
+  color:var(--text);cursor:pointer;font-size:.85rem;display:grid;place-items:center}
+.arrows button:hover{border-color:var(--muted);background:var(--panel2)}
+.row{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 16px;scroll-snap-type:x mandatory;
+  scrollbar-width:none;-ms-overflow-style:none}
+.row::-webkit-scrollbar{display:none}
+.card{--accent:var(--dsa);flex:0 0 250px;min-width:0;scroll-snap-align:start;position:relative;
+  display:flex;flex-direction:column;min-height:326px;padding:15px;border-radius:var(--radius);
+  background:linear-gradient(165deg,color-mix(in srgb,var(--accent) 19%,var(--card-a)),var(--card-b) 64%);
+  border:1px solid color-mix(in srgb,var(--accent) 26%,transparent);overflow:hidden;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.card:hover{transform:translateY(-4px);box-shadow:0 22px 48px rgba(0,0,0,.5);
+  border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.card::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.45;
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 1px,transparent 1px 12px)}
+.card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative;z-index:1}
+.badge{font-size:.62rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);
+  border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);
+  padding:4px 7px;border-radius:6px;white-space:nowrap}
+.daytag{font-size:.64rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ghost{position:absolute;right:6px;top:30px;font-size:96px;font-weight:800;letter-spacing:-.07em;
+  color:var(--accent);opacity:.12;line-height:1;pointer-events:none;z-index:0}
+.card-body{margin-top:auto;position:relative;z-index:1;display:flex;flex-direction:column;min-height:0}
+.card h3{font-size:1rem;line-height:1.26;font-weight:650;letter-spacing:-.02em;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.meta{font-size:.72rem;color:var(--muted);margin-top:5px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.chip{font-size:.66rem;padding:4px 7px;border-radius:6px;background:var(--chip);
+  border:1px solid var(--chip-line);text-decoration:none;color:var(--text);max-width:100%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip:hover{border-color:var(--accent)}
+.card-actions{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
+.card-actions .btn{padding:7px 10px;font-size:.72rem}
+.btn-done{background:color-mix(in srgb,var(--accent) 18%,transparent);
+  border-color:color-mix(in srgb,var(--accent) 42%,transparent);color:var(--text)}
+.btn-undo{background:transparent;border-color:var(--line);color:var(--muted)}
+.card.is-done{opacity:.52;filter:saturate(.5)}
+.card.is-done.has-note{opacity:.8;filter:saturate(.78)}
+.card.is-done .ghost{opacity:.05}
+.stamp{position:absolute;top:12px;right:12px;width:26px;height:26px;border-radius:50%;
+  background:var(--build);color:#0b0b0f;display:grid;place-items:center;font-weight:900;font-size:.8rem;z-index:2}
+.empty{display:flex;align-items:center;gap:16px;background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;padding:18px 20px;margin:6px 0 12px}
+.empty-check{width:40px;height:40px;border-radius:50%;background:var(--build);color:#0b0b0f;
+  display:grid;place-items:center;font-weight:900;flex:none}
+.empty h3{font-size:1rem}
+.empty p{font-size:.82rem;color:var(--muted);margin-top:2px}
+.plansec{padding:36px 0 20px}
+.weekrow{display:grid;grid-template-columns:82px 1fr;gap:12px;align-items:center;margin-bottom:8px}
+.weeklabel{font-size:.6rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.daytile{position:relative;border:1px solid var(--line);background:var(--panel);border-radius:11px;
+  padding:8px;text-align:left;cursor:pointer;min-width:0;color:var(--text)}
+.daytile:hover{border-color:var(--muted);background:var(--panel2)}
+.daytile.complete{border-color:color-mix(in srgb,var(--build) 55%,transparent);
+  background:color-mix(in srgb,var(--build) 8%,var(--panel))}
+.daytile.today{box-shadow:0 0 0 1px var(--career),0 0 22px rgba(255,176,32,.16)}
+.dnum{font-weight:700;font-size:.82rem}
+.dpct{display:block;font-size:.6rem;color:var(--muted);margin-top:1px;font-variant-numeric:tabular-nums}
+.dbar{display:block;height:3px;background:var(--track);border-radius:99px;margin-top:5px;overflow:hidden}
+.dbar i{display:block;height:100%;background:var(--build);transition:width .3s ease}
+.foot{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;
+  border-top:1px solid var(--line);padding:22px 0 50px;font-size:.76rem;color:var(--muted)}
+.foot b{color:var(--text)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;z-index:120;
+  background:var(--build);color:#0b0b0f;padding:10px 16px;border-radius:999px;font-weight:800;font-size:.8rem;
+  transition:.22s ease;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;
+  padding:0;width:min(520px,calc(100% - 32px));box-shadow:0 40px 100px rgba(0,0,0,.7)}
+dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
+.modal{padding:22px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.modal-head h2{font-size:1.15rem}
+.field{display:block;font-size:.78rem;color:var(--muted);margin-top:18px}
+.field input{display:block;width:100%;margin-top:6px;background:var(--card-b);border:1px solid var(--line);
+  border-radius:9px;color:var(--text);padding:10px 12px;font:inherit;font-size:.9rem}
+.hint{font-size:.72rem;color:var(--muted);margin-top:8px}
+.modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.modal-foot{display:flex;justify-content:flex-end;margin-top:20px}
+@media(max-width:900px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:26px}
+  .hero-right{flex-direction:row;align-items:center;flex-wrap:wrap;min-width:0}
+  .ringwrap{width:132px;height:132px}
+  .stats{flex:1;min-width:0}
+  .todayload{width:100%;text-align:left}
+}
+@media(max-width:620px){
+  .wrap,.topbar-in{width:calc(100% - 28px)}
+  .card{flex-basis:216px;min-height:300px}
+  .topmid .pill{display:none}
+  .weekrow{grid-template-columns:1fr;gap:4px}
+  .daytile{padding:6px}
+  .dpct{display:none}
+  .hero{padding-top:36px}
+  .bignum{font-size:4.4rem}
+  .foot{flex-direction:column;gap:8px}
+}
+/* ---------- light theme ---------- */
+html[data-theme="light"] body::before{
+  background:
+    radial-gradient(900px 520px at 10% -12%,rgba(95,63,214,.10),transparent 62%),
+    radial-gradient(820px 520px at 94% -8%,rgba(217,72,31,.08),transparent 62%);
+}
+html[data-theme="light"] body::after{opacity:.016}
+html[data-theme="light"] .bignum{background-image:linear-gradient(100deg,#191820 22%,var(--career) 78%,var(--dsa))}
+html[data-theme="light"] .quote p{color:#2b2833}
+html[data-theme="light"] .card::after{background:repeating-linear-gradient(135deg,rgba(0,0,0,.03) 0 1px,transparent 1px 12px)}
+html[data-theme="light"] .card:hover{box-shadow:0 18px 42px rgba(40,35,20,.16)}
+html[data-theme="light"] .btn-primary,
+html[data-theme="light"] .toast,
+html[data-theme="light"] .stamp{color:#fff}
+html[data-theme="light"] .stat,
+html[data-theme="light"] .daytile,
+html[data-theme="light"] .chart,
+html[data-theme="light"] .empty{background:var(--panel)}
+html[data-theme="light"] .card.is-done{opacity:.72;filter:none}
+html[data-theme="light"] .card.is-done.has-note{opacity:.94}
+html[data-theme="light"] .btn.danger{color:#b3261e;border-color:rgba(179,38,30,.38)}
+html[data-theme="light"] .btn.danger:hover{background:rgba(179,38,30,.07)}
+#g stop:nth-child(1){stop-color:var(--build)}
+#g stop:nth-child(2){stop-color:var(--career)}
+#g stop:nth-child(3){stop-color:var(--dsa)}
+
+/* ---------- card thumbnails ---------- */
+.card{padding:0;min-height:0}
+.card-body{padding:13px 14px 14px;margin-top:0;flex:1;display:flex;flex-direction:column;min-height:0}
+.card-actions{margin-top:auto;padding-top:11px}
+.thumb{position:relative;height:108px;flex:none;overflow:hidden;border-radius:17px 17px 0 0;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 42%,var(--card-a)),color-mix(in srgb,var(--accent) 8%,var(--card-b)))}
+.thumb-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.thumb::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.26),transparent 34%,transparent 56%,rgba(0,0,0,.42))}
+.thumb-icon{position:absolute;inset:0;display:grid;place-items:center;color:var(--accent);opacity:.85}
+.thumb-icon svg{width:34px;height:34px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.play{position:absolute;inset:0;display:grid;place-items:center;z-index:2}
+.play span{width:38px;height:38px;border-radius:50%;background:rgba(10,10,14,.5);
+  border:1px solid rgba(255,255,255,.4);display:grid;place-items:center;backdrop-filter:blur(3px)}
+.play svg{width:13px;height:13px;fill:#fff;margin-left:2px}
+.thumb .badge{position:absolute;top:9px;left:9px;z-index:3;backdrop-filter:blur(6px);
+  background:rgba(10,10,14,.72);color:#fff;border-color:rgba(255,255,255,.24)}
+.thumb .daytag{position:absolute;bottom:7px;left:10px;z-index:3;color:#fff;font-weight:600;
+  text-shadow:0 1px 3px rgba(0,0,0,.75)}
+.thumb .ghost{top:auto;bottom:-18px;right:0;font-size:76px;opacity:.16;z-index:1}
+.thumb .stamp{top:8px;right:8px}
+
+/* ---------- locked ---------- */
+.card.is-locked{opacity:.62;filter:saturate(.35)}
+.card.is-locked .thumb-img{filter:grayscale(1)}
+.card.is-locked:hover{transform:none;box-shadow:none}
+.lockmask{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:rgba(6,6,10,.42);color:#fff}
+.lockmask svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lockchip{color:var(--career);border-color:color-mix(in srgb,var(--career) 45%,transparent);
+  background:color-mix(in srgb,var(--career) 12%,transparent);white-space:normal}
+.btn-locked{opacity:.65;cursor:not-allowed;background:transparent;border-color:var(--line);color:var(--muted)}
+.card::after{display:none}
+.daytile.locked{opacity:.52}
+.tilelock{position:absolute;top:6px;right:6px;width:11px;height:11px;color:var(--muted);display:block}
+.tilelock svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- learning notes ---------- */
+.card-note{display:block;width:100%;text-align:left;margin-top:9px;padding:7px 9px;border-radius:8px;
+  background:color-mix(in srgb,var(--accent) 8%,transparent);
+  border:1px solid color-mix(in srgb,var(--accent) 22%,transparent);
+  border-left:3px solid color-mix(in srgb,var(--accent) 70%,transparent);
+  color:var(--text);cursor:pointer;font:inherit;overflow:hidden}
+.card-note:hover{border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.cn-k{display:block;font-size:.56rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:2px}
+.cn-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  font-size:.7rem;line-height:1.4;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.btn-note{background:transparent;border-color:var(--line);color:var(--muted)}
+.btn-note.has-note{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+.field textarea{display:block;width:100%;margin-top:6px;background:var(--card-b);border:1px solid var(--line);
+  border-radius:9px;color:var(--text);padding:10px 12px;font:inherit;font-size:.9rem;line-height:1.55;
+  resize:vertical;min-height:132px}
+.field textarea:focus{outline:2px solid color-mix(in srgb,var(--build) 45%,transparent);outline-offset:1px;border-color:transparent}
+.notekicker{font-size:.62rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.notehead{min-width:0}
+.notehead h2{margin-top:3px;overflow-wrap:anywhere}
+dialog.notesdlg{width:min(640px,calc(100% - 32px))}
+.notesmodal{display:flex;flex-direction:column;max-height:min(78vh,720px);padding:22px}
+.notesearch{width:100%;margin-top:14px;background:var(--card-b);border:1px solid var(--line);border-radius:9px;
+  color:var(--text);padding:10px 12px;font:inherit;font-size:.86rem}
+.notesearch:focus{outline:2px solid color-mix(in srgb,var(--build) 45%,transparent);outline-offset:1px;border-color:transparent}
+.notelist{margin-top:12px;overflow-y:auto;display:flex;flex-direction:column;gap:16px;padding-right:4px}
+.notegroup-h{display:flex;align-items:baseline;gap:8px;font-size:.68rem;color:var(--muted);margin-bottom:6px}
+.notegroup-h b{color:var(--text);font-size:.74rem;letter-spacing:-.01em;white-space:nowrap}
+.notegroup-h span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ngcount{margin-left:auto;flex:none;font-size:.62rem}
+.noteitem{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);
+  border-radius:10px;padding:9px 11px;color:var(--text);cursor:pointer;font:inherit}
+.noteitem + .noteitem{margin-top:6px}
+.noteitem:hover{border-color:var(--muted)}
+.ni-top{display:flex;align-items:center;gap:6px;font-size:.78rem;font-weight:650;min-width:0}
+.ni-top i{width:6px;height:6px;border-radius:2px;flex:none;background:var(--c)}
+.ni-top b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}
+.ni-top em{margin-left:auto;flex:none;font-style:normal;font-size:.58rem;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--muted)}
+.ni-body{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  margin-top:4px;font-size:.72rem;line-height:1.45;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.notes-empty{padding:28px 8px;text-align:center;color:var(--muted);font-size:.8rem;line-height:1.6}
+@media(max-width:620px){
+  .notesmodal{padding:18px}
+  .notekicker{font-size:.58rem}
+  #noteTitle{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  #noteDlg .field textarea{min-height:150px}
+}
+
+/* ---------- task briefs ---------- */
+.summary{font-size:.71rem;line-height:1.45;margin-top:6px;color:color-mix(in srgb,var(--text) 72%,var(--muted));overflow-wrap:anywhere}
+.chip-link{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+.btn-brief{background:transparent;border-color:color-mix(in srgb,var(--accent) 38%,transparent);color:var(--accent)}
+dialog#briefDlg{width:min(600px,calc(100% - 32px))}
+.briefmodal{max-height:min(84vh,780px);overflow-y:auto;padding:22px}
+.briefmeta{font-size:.7rem;color:var(--muted);margin-top:4px}
+.briefbody{margin-top:16px}
+.briefbody>p:not(.briefdone){font-size:.86rem;line-height:1.6;color:var(--muted)}
+.briefsteps{margin:13px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.briefsteps li{font-size:.84rem;line-height:1.5;color:var(--text)}
+.briefsteps li::marker{color:var(--build);font-weight:800}
+.briefdone{margin-top:14px;padding:10px 12px;border-radius:9px;font-size:.79rem;line-height:1.5;color:var(--muted);
+  background:color-mix(in srgb,var(--build) 9%,transparent);border:1px solid color-mix(in srgb,var(--build) 28%,transparent)}
+.briefdone b{color:var(--text)}
+.brieflinks{margin-top:18px;display:flex;flex-direction:column;gap:6px}
+.brieflinks h3{font-size:.6rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.brieflink{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;
+  background:var(--panel2);text-decoration:none;color:var(--text);font-size:.8rem}
+.brieflink:hover{border-color:var(--muted)}
+.brieflink span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brieflink em{margin-left:auto;flex:none;font-style:normal;font-size:.63rem;color:var(--muted)}
+.brieffoot{justify-content:flex-end;margin-top:18px}
+@media(max-width:620px){
+  .briefmodal{padding:18px}
+  #briefTitle{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .briefsteps li{font-size:.82rem}
+}
+
+/* ---------- chart ---------- */
+.chartsec{padding:32px 0 4px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel);flex:none}
+.seg button{background:none;border:0;color:var(--muted);font-size:.73rem;font-weight:700;
+  padding:7px 11px;cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--panel2);color:var(--text)}
+.chart{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.clegend{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px}
+.lg{display:inline-flex;align-items:center;gap:5px;font-size:.68rem;font-weight:600;color:var(--muted);
+  background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:4px 7px;cursor:pointer;
+  line-height:1.1}
+.lg i{width:7px;height:7px;border-radius:2px;flex:none}
+.lg b{color:var(--text);font-weight:700;font-variant-numeric:tabular-nums}
+.lg:hover{border-color:color-mix(in srgb,var(--muted) 55%,transparent)}
+.lg.off{opacity:.38}
+.ckey{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:.64rem;color:var(--muted)}
+.ckey em{display:inline-block;width:15px;border-top:2px solid var(--muted);opacity:.85}
+.ckey em.dash{border-top-style:dashed;border-top-width:1.5px;opacity:.5;margin-left:6px}
+.cplot{position:relative}
+.cplot svg{display:block}
+.cplot .cg{stroke:var(--line);stroke-width:1;opacity:.75}
+.cplot text{font-family:inherit;fill:var(--muted);font-variant-numeric:tabular-nums}
+.cplot .cy{font-size:9.5px;text-anchor:end}
+.cplot .cx-lab{font-size:9.5px}
+.cplot .ctoday{font-size:8.5px;letter-spacing:.04em;text-transform:uppercase;opacity:.85}
+.cplot .cplan{stroke-opacity:.42}
+html[data-theme="light"] .cplot .cplan{stroke-opacity:.62}
+.cx{position:absolute;top:12px;bottom:24px;width:1px;background:var(--muted);opacity:.45;pointer-events:none}
+.ctip{position:absolute;z-index:6;width:236px;background:var(--panel2);border:1px solid var(--line);
+  border-radius:10px;padding:9px 10px;box-shadow:0 14px 34px rgba(0,0,0,.4);pointer-events:none}
+.ctip-h{font-size:.7rem;font-weight:700;margin-bottom:6px}
+.ctip-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;font-size:.66rem;color:var(--muted)}
+.ctip-r span{display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctip-r span i{width:6px;height:6px;border-radius:2px;flex:none}
+.ctip-r b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.ctip-f{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);font-size:.64rem;color:var(--muted)}
+html[data-theme="light"] .ctip{box-shadow:0 14px 34px rgba(40,35,20,.18)}
+@media(max-width:620px){
+  .chartsec .rowhead{align-items:flex-start;flex-direction:column;gap:10px}
+  .chart{padding:12px 10px}
+  .seg button{padding:6px 9px;font-size:.68rem}
+  .lg{font-size:.64rem;padding:3px 6px}
+  .ckey{margin-left:0;width:100%}
+  .ctip{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<div class="topline" id="topline"></div>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#">SWITCH<span>56</span></a>
+    <div class="topmid">
+      <span class="pill zero" id="carryPill">0 carried</span>
+      <span class="reset" id="resetClock">--:--:--</span>
+    </div>
+    <button class="iconbtn" id="notesBtn" aria-label="Learning notes" title="Learning notes">✎<span class="nbadge" id="notesBadge" hidden>0</span></button>
+    <button class="iconbtn" id="themeBtn" aria-label="Switch theme" title="Switch theme">☀</button>
+    <button class="iconbtn" id="settingsBtn" aria-label="Settings">⚙</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-left">
+      <div class="eyebrow" id="dayEyebrow">Day 1 of 56</div>
+      <h1 class="bignum"><span id="dayNum">1</span><span class="of">/56</span></h1>
+      <p class="focus" id="dayFocus">Foundations: hashmaps, Java internals, first Spring app</p>
+      <p class="date" id="dayDate">—</p>
+      <div class="quote">
+        <div class="qmark">“</div>
+        <p id="quoteText">You are not underpaid because you lack talent.</p>
+        <div class="qfoot"><span id="quoteAuthor">—</span><button class="linkbtn" id="newQuote">another →</button></div>
+      </div>
+      <div class="navrow">
+        <button class="btn" id="prevDay">← Prev</button>
+        <button class="btn" id="todayBtn">Today</button>
+        <button class="btn" id="nextDay">Next →</button>
+      </div>
+    </div>
+
+    <aside class="hero-right">
+      <div class="ringwrap">
+        <svg viewBox="0 0 120 120" class="ring" aria-hidden="true">
+          <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#c8ff4d"/><stop offset="55%" stop-color="#ffb020"/>
+            <stop offset="100%" stop-color="#ff6b3d"/>
+          </linearGradient></defs>
+          <circle cx="60" cy="60" r="52" class="ringbg"/>
+          <circle cx="60" cy="60" r="52" class="ringfg" id="ringFg"/>
+        </svg>
+        <div class="ringlabel"><b id="pct">0%</b><span id="ringLabel">today</span></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="statDone">0</b><span>done</span></div>
+        <div class="stat"><b id="statLeft">0</b><span>left</span></div>
+        <div class="stat"><b id="statStreak">0</b><span>day streak</span></div>
+        <div class="stat"><b id="statDays">56</b><span>days left</span></div>
+      </div>
+      <p class="todayload" id="todayLoad">~0h 0m left today</p>
+    </aside>
+  </section>
+
+  <section class="rowsecc">
+    <div class="rowhead">
+      <div><h2 id="todayTitle">Today's lineup</h2><p class="sub" id="todaySub"></p></div>
+      <div class="arrows"><button data-scroll="-1" aria-label="Scroll left">←</button><button data-scroll="1" aria-label="Scroll right">→</button></div>
+    </div>
+    <div class="row" id="todayRow"></div>
+    <div id="cleared"></div>
+  </section>
+
+  <section class="rowsecc">
+    <div class="rowhead">
+      <div><h2>Up next</h2><p class="sub">Preview — don't start these yet</p></div>
+      <div class="arrows"><button data-scroll="-1" aria-label="Scroll left">←</button><button data-scroll="1" aria-label="Scroll right">→</button></div>
+    </div>
+    <div class="row" id="nextRow"></div>
+  </section>
+
+  <section class="chartsec">
+    <div class="rowhead">
+      <div>
+        <h2>Progress by subject</h2>
+        <p class="sub" id="chartSub">—</p>
+      </div>
+      <div class="seg" role="group" aria-label="Chart range">
+        <button data-chart="day" class="on" id="chartDayBtn">Through today</button>
+        <button data-chart="all" id="chartAllBtn">All 56 days</button>
+      </div>
+    </div>
+    <div class="chart" id="chart"></div>
+  </section>
+
+  <section class="plansec">
+    <div class="rowhead">
+      <div><h2>The 56-day map</h2><p class="sub">Click a day to jump. Unfinished tasks roll forward automatically.</p></div>
+    </div>
+    <div id="planGrid"></div>
+  </section>
+
+  <footer class="foot">
+    <p>Progress is saved in this browser. Day rolls over at <b>00:00 PT</b> (13:30 IST).</p>
+    <p><button class="linkbtn" id="footReset">Reset progress</button> · <button class="linkbtn" id="footExport">Export</button></p>
+  </footer>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<dialog id="settings">
+  <form method="dialog" class="modal">
+    <div class="modal-head">
+      <h2>Settings</h2>
+      <button class="iconbtn" value="close" aria-label="Close">✕</button>
+    </div>
+    <label class="field">Start date (Pacific)
+      <input type="date" id="startDate">
+    </label>
+    <p class="hint">Day 1 starts at 00:00 Pacific. Every new day begins at midnight PT — 13:30 IST.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="exportBtn">Export progress</button>
+      <button type="button" class="btn" id="importBtn">Import</button>
+      <button type="button" class="btn danger" id="resetBtn">Reset progress</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json" hidden>
+    <p class="hint" id="tzInfo"></p>
+    <div class="modal-foot"><button type="button" class="btn btn-primary" id="saveStart">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="noteDlg">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="notehead">
+        <span class="notekicker" id="noteKicker">—</span>
+        <h2 id="noteTitle">—</h2>
+      </div>
+      <button type="button" class="iconbtn" id="noteClose" aria-label="Close">✕</button>
+    </div>
+    <label class="field" for="noteText">
+      <span id="noteLabel">What did you learn?</span>
+      <textarea id="noteText" rows="7" maxlength="5000" spellcheck="true"></textarea>
+    </label>
+    <p class="hint" id="noteHint"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary" id="noteSave">Save &amp; mark done</button>
+      <button type="button" class="btn" id="noteSkip">Mark done without note</button>
+      <button type="button" class="btn danger" id="noteDelete">Delete note</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="notesDlg" class="notesdlg">
+  <div class="modal notesmodal">
+    <div class="modal-head">
+      <div class="notehead">
+        <h2>Learning notes</h2>
+        <p class="sub" id="notesSub">—</p>
+      </div>
+      <button type="button" class="iconbtn" id="notesClose" aria-label="Close">✕</button>
+    </div>
+    <input type="search" id="notesSearch" class="notesearch" placeholder="Search notes…" autocomplete="off" aria-label="Search notes">
+    <div class="notelist" id="noteList"></div>
+  </div>
+</dialog>
+
+<dialog id="briefDlg">
+  <div class="modal briefmodal">
+    <div class="modal-head">
+      <div class="notehead">
+        <span class="notekicker" id="briefKicker">—</span>
+        <h2 id="briefTitle">—</h2>
+      </div>
+      <button type="button" class="iconbtn" id="briefClose" aria-label="Close">✕</button>
+    </div>
+    <p class="briefmeta" id="briefMeta"></p>
+    <div class="briefbody" id="briefBody"></div>
+    <div class="brieflinks" id="briefLinks"></div>
+    <div class="modal-foot brieffoot">
+      <button type="button" class="btn btn-primary" id="briefMark">Mark done</button>
+    </div>
+  </div>
+</dialog>
+
+<script id="app">
+/* Generated from the actual playlists — titles, runtimes and video IDs are exact. */
+const PLAYLISTS={
+  dsa:{id:"PLbJhGqY-mq47k_WLUtzVjmarUm1EuXPj2",name:"DSA Patterns 2026",by:"Padho with Pratyush",color:"dsa"},
+  java:{id:"PLQEaRBV9gAFsR15tNo2QLF9d2qc-c018p",name:"Java Full Course",by:"Coder Army",color:"java"},
+  spring:{id:"PLEYgx5hMdopw",name:"Spring Boot Full Course",by:"Coder Army",color:"spring"},
+  amig:{id:"PLwvrYc43l1MzeA2bBYQhCWr2gvWLs9A7S",name:"Spring Boot",by:"Amigoscode",color:"spring"}
+};
+const DSA_EP={10:["Introduction to Sliding Window",694,"V6pRTnOZ7Mc"],11:["Sliding Window Pattern: Easy & Medium Questions",4182,"DL8LSXUsfWE"],17:["Linked List Slow & Fast Pointer Technique: Introduction",1998,"IxxlDYwMrZ8"],19:["Linked List Slow–Fast Pointer: Important Questions",1459,"jDP1NkjVjWQ"],20:["Linked List Basics for Beginners",2033,"NSh5oNElD84"],27:["Linked List Start of Cycle Logic Explained",1024,"p8efFVGuqyI"],28:["Prefix Sum Easy Hai Yaar",1976,"pNd8NnYoQVM"],35:["Master STACK in DSA Patterns 2025 | Introduction to Stack | CPP JAVA PYTHON",1422,"V0wJuik3WSE"],37:["Most Important STACK Question For FAANG Interviews | Master DSA Patterns",1976,"YutYOZFt6sQ"],41:["The Only Video You Need TO Master HASHMAPS | DSA Patterns Course Cpp JAVA Python",1878,"9a4A6CbrLCo"],42:["4 Questions to Master HASHMAPS in C++ JAVA Python | DSA Patterns Course 2026",3962,"ICggOtnixBk"],47:["Believe Me, You DON'T Know The Binary Search Algorithm | DSA Patterns Course 2026",2333,"S0E1Ix67qbc"],48:["This is The Best Intro To Binary Search",3015,"zEEwwS9_fwA"],51:["Don't Miss This Binary Search Interview Question",2535,"TIBZsd-Qlrg"],57:["Introduction To Heap DSA Pattern | One Of The Most Important Patterns For Coding Interviews",2048,"_1AbrkD8pak"],58:["The Best Video To Learn HEAP Data Structure",1593,"zzu-k85RLGs"],60:["Solve Any HEAP Question By This Template | Top K frequent Elements Leetcode",2467,"5Net0Dd7NAA"],66:["Intro To Recursion DSA Pattern | Beginner To Advanced | Best Recursion Series",1533,"HdPb_thlF5s"],67:["Recursion Fixed Template For All Questions | One Template To Solve Recursion Problems",1016,"Qh_U6NYf99o"],68:["Recursion & Backtracking Explained Once and For All | DSA for Beginners",1584,"I081UkZCLlc"],71:["Start Learning Recursion Backtracking With This Question | Best Recursion Explanation",1977,"PqwlS4bcr1Y"],73:["Stop Struggling with Recursion: Combination Sum Explained Simply",1565,"AflRvP5LFFc"],75:["Starting TREE Series!",1236,"VdujirLGDDE"],76:["Tree Traversals Made Simple! Preorder Inorder Postorder",1585,"ZvYJT_QwnEw"],77:["EP 03: Level Order Traversal In Binary Tree | Intuition and Template",2730,"-g6h0Ok1Buk"],78:["One Pattern To Solve Any Tree Question On Leetcode!",1421,"nkWopJZsqXc"],80:["Better Than STRIVER ! LCA in Binary TREE Explanation with Intuition",1662,"_UoIHF3KUpE"],81:["Introduction to Binary Search Tree! Don't Miss",1412,"CDo0V5Jbb2o"],82:["LCA in Binary Search Tree – Don't Miss This Trick! | Trees Ep 08 | DSA Series",1271,"QopDohCvJVA"],85:["Diameter of Binary Tree | Check Complete Binary Tree | Tree DSA Series",2636,"_V7J7exlyzk"],86:["The BST Validation Problem Everyone Gets Wrong",2531,"5PrzZfhk1OQ"],88:["Intro To Graphs DSA Pattern | Master Graphs in 12 Days | Zero",1245,"vcx1HWoHK1o"],89:["Graph Representation: Adjacency Matrix vs Adjacency List – Which is Better?",2388,"WR-hWofGb_U"],90:["Master DFS/BFS in Graphs | Graph series DSA Patterns",2818,"O04KAy7cLBs"],91:["Most Asked Graphs Question in FAANG Interviews | Number of Islands Leetcode",2269,"mbSYZzBjs4U"],92:["Rotten Oranges: Multi-Source BFS | Graph Series",2160,"4L4MYtxGh9s"],93:["DFS Cycle Detection | From Basics to Advanced | DSA Pattern Graph Series",2978,"D5jgZ4PnU5o"],94:["No one has explained Topological sort like This!",1968,"OSYgRvaWFSI"],98:["No one Has Explained Dijkstra's Algorithm Like This On The Internet!",3117,"93copdtW4ZQ"],104:["Word Ladder Explained Like a Pro! DSA Patterns Graph Series",1899,"HpsjPUwQHfw"],105:["Introduction To Dynamic Programming | Dynamic Programming in 15 days",976,"cmSh2xbyX7g"],106:["DP Series Episode-2 : When And How To Use DP",1867,"-CvRpL_iUKo"],107:["DP in 15 Days Episode 3: Climbing Stairs | Learn 1D Dynamic Programming",1167,"JLdrJE7udZo"],108:["DP in 15 Days Episode 4 House Robber Dynamic Programming",2432,"FMhXZU-eUNQ"],109:["DP In 15 Days Episode 5 : 0/1 Knapsack | Master Dynamic Programming",1291,"Yp1G_KY7-wY"],110:["DP in 15 Days Episode 06 : No One Has Explained Tabulation Like This",2067,"yEwnsPI_tUY"],114:["Episode 10 of DP in 15 Days | Longest Increasing subsequence part 1",1550,"CdGBURVBMn4"],115:["DP Series Episode 11 LIS: From Recursion to Tabulation",1077,"w9qndpVOHks"],116:["DP in 15 Days Episode 12 : LCS In 20 Minutes",1424,"YkM-xfnZ4DY"],120:["DP Full Revision and Next Steps | DP Series Episode 16",1320,"dyG4JBKh6tA"],121:["Master Bit Manipulation in One Video | XOR Tricks + Interview Questions",3665,"T56nhL8Y1po"],122:["Greedy Algorithms: From Zero to Interview-Ready",3599,"OaHw9ZZHknw"],126:["How Does A Senior Engineer Solve Leetcode?",1983,"mFVj745MLmU"]};
+const JAVA_EP={22:["Most Important Class in Java | Object Class (equals, hashCode, toString)",4051,"541Zpv6sOKo"],27:["Java Generics Deep Dive | Bounded Types using extends",3908,"Y7X_ReDF3x8"],29:["Java Collection Framework Explained | Data Structures + Complete Hierarchy",4558,"mW2OO6d6_BE"],32:["Java List Interface Deep Dive | ArrayList, LinkedList, Vector, Stack",2678,"OfNtIOGDqzY"],33:["Set & Map Interface in Java | Internal Working of HashMap, HashSet & TreeMap",5848,"kzZ1TlGTWmY"],35:["Java Queue Interface Deep Dive | PriorityQueue & Heap Explained",4645,"zj0-JIc5oPw"],37:["Java Lambdas & Functional Interfaces | Comparator Interface",2978,"0V-w2BywAM0"],39:["Introduction to Java Streams | Creation & Architecture",3800,"-jHyDEXHr_U"],40:["Java Stream Methods Deep Dive | All Intermediate & Terminal Operations",3612,"xqfOH5EA8xo"],41:["Java Optional Explained from Scratch | All Methods + Streams Integration",4594,"Q75kCaNa35Y"],43:["Java Exception Handling from Scratch | Exceptions vs Errors",3346,"mJg9iQZJEpw"],44:["Exception Hierarchy Deep Dive | throw vs throws | Custom Exceptions",3923,"xTxscoajikw"],45:["Java Memory Management Explained in Depth | Stack, Heap, Method Area & PC",3850,"kjETbH63Pco"],46:["Java Heap Memory Deep Dive | Garbage Collection Algorithms Explained",3773,"b2HSqC0RGsM"],47:["Introduction to Multithreading in Java | Process vs Thread",3098,"fyAW0W526RM"],50:["Problems in Multithreading | Race Condition, Visibility, Ordering Explained",3354,"lrrdN_c0HQ4"],51:["Monitor Locks in Java | Synchronized Keyword, Static Sync & Custom Locks",2877,"k9sURAu0xT8"],56:["Executor Framework Deep Dive | ThreadPool, Future & Callable",4754,"VPtaTUSaBOM"],57:["CompletableFuture, Fork-Join Pool, ThreadLocal & Virtual Threads",4938,"FGN225TiXaE"]};
+const SPRING_EP={1:["Spring Boot & Spring Framework Full Course",2621,"Q04sTEwC7Kg"],2:["Build Your First Spring Boot Application | REST API",1872,"PVreyET_Q6I"],4:["Dependency Injection & IoC Explained | Loose Coupling in Spring",2377,"dT10m_5POfs"],5:["Spring IOC Container | Beans, @Component, @Autowired & @Bean",5686,"Az9tIgCdaRU"],6:["Circular Dependency in Spring | Bean Scope, Lazy & Eager Beans",4962,"ass8cR52Cf8"],7:["Bean Lifecycle Explained | @PostConstruct, @PreDestroy, Scopes & @Lazy",5263,"WXg3uyZPqYI"],9:["Spring Boot Core | @SpringBootApplication, Auto Configurations",3615,"a06KMY209AA"],10:["Spring Boot application properties, @Value & Runner Interface",2197,"4naCY3vCSfk"],11:["Spring Boot CRUD Project from Scratch | Create API & Architecture",5844,"6kCCIdLLGRs"],12:["Spring Boot CRUD Project with MySQL | Spring JPA Methods",3575,"uRr8_0x_HYw"],16:["DTOs & Validations in Spring Boot | Make Your REST API Professional",3872,"vXA78rtCeTY"],17:["Spring Boot Exception Handling: Make Your APIs Professional",5247,"1au7XK_b1sI"],18:["Spring Boot Profiles & YAML Explained | Dev vs Prod Configuration",3113,"K3H-rqhndEM"],19:["Spring Boot Filters | FilterChain, Logging, Auth & Request Flow",3980,"ma-macdL9DI"],20:["Spring Boot Filters | Modify Requests, Response, Headers & Bodies",4399,"fXcDynZ8C-g"],28:["Hibernate Fundamentals with Spring Boot | CRUD & Entity Mapping",4360,"XVQ27D8IIWU"],29:["Hibernate Internals | Persistence Context, L1 Cache & Transactions",4418,"0Ko1Ux1otqE"],30:["JPA Relationships | @OneToMany, @ManyToOne, @OneToOne & @ManyToMany",5043,"cMwR23y85qk"],31:["JPA Cascading, Lazy Loading & N+1 Problem | EntityGraph in Spring Boot",3502,"mB4NMgaZE8U"],32:["Master Spring Data JPA in one video | JpaRepository, JPQL, Pagination",6457,"xugZno16FgQ"],33:["Spring Transactions | ACID, @Transactional, Commit & Rollback",2964,"mpxdC8fKy1Y"],34:["Spring @Transactional Propagation & Isolation Levels Explained",3644,"E_Sb48BFoF0"],35:["Spring Security | Authentication, Authorization & SecurityContext",4792,"KVJuG95JSpM"],40:["Testing Spring Boot Applications | JUnit 5, Mockito & MockMvc",4931,"8MAjlB7g6uI"]};
+const AMIG_EP={2:["Spring Boot Tutorial | Full Course [2023] [NEW]",5851,"9SGDpanrc8U"],8:["Spring Boot Tutorial - Spring Boot Actuator",5061,"LQlypTjmgZM"],9:["Spring Boot and Spring Security with JWT including Access and Refresh Tokens 🔑",7609,"VVn9OG9nfH0"],11:["Spring Boot Tutorial using JDBC + Connection Pool + Flyway + JDBC Template + SQL and Docker 😲",4053,"CJjHdchLY9Y"],14:["10 Spring and Spring Boot Common Mistakes You Need To STOP",949,"CT8dbbe783s"],17:["Top 10 Spring Boot REST API Best Practices You MUST Know",817,"EgQJRB9Vs3Y"],18:["Spring AI Tutorial: Integrate ChatGPT with Spring Boot & OpenAI",1222,"wExWF6VtN2E"],19:["Spring Boot 4 Tutorial - Learn Spring Boot in 30 Minutes",1691,"59twysAveKI"]};
+const PROBLEMS=[["Two Sum","two-sum","Easy","hashmap"],["Contains Duplicate","contains-duplicate","Easy","hashmap"],["Valid Anagram","valid-anagram","Easy","hashmap"],["Group Anagrams","group-anagrams","Medium","hashmap"],["Top K Frequent Elements","top-k-frequent-elements","Medium","hashmap"],["Longest Consecutive Sequence","longest-consecutive-sequence","Medium","hashmap"],["Subarray Sum Equals K","subarray-sum-equals-k","Medium","prefix sum"],["Product of Array Except Self","product-of-array-except-self","Medium","prefix sum"],["Longest Substring Without Repeating Characters","longest-substring-without-repeating-characters","Medium","sliding window"],["Longest Repeating Character Replacement","longest-repeating-character-replacement","Medium","sliding window"],["Permutation in String","permutation-in-string","Medium","sliding window"],["Minimum Window Substring","minimum-window-substring","Hard","sliding window"],["Binary Search","binary-search","Easy","binary search"],["Search in Rotated Sorted Array","search-in-rotated-sorted-array","Medium","binary search"],["Find Minimum in Rotated Sorted Array","find-minimum-in-rotated-sorted-array","Medium","binary search"],["Koko Eating Bananas","koko-eating-bananas","Medium","binary search"],["Valid Parentheses","valid-parentheses","Easy","stack"],["Min Stack","min-stack","Medium","stack"],["Daily Temperatures","daily-temperatures","Medium","stack"],["Largest Rectangle in Histogram","largest-rectangle-in-histogram","Hard","stack"],["Reverse Linked List","reverse-linked-list","Easy","linked list"],["Merge Two Sorted Lists","merge-two-sorted-lists","Easy","linked list"],["Linked List Cycle","linked-list-cycle","Easy","linked list"],["Reorder List","reorder-list","Medium","linked list"],["Remove Nth Node From End of List","remove-nth-node-from-end-of-list","Medium","linked list"],["Linked List Cycle II","linked-list-cycle-ii","Medium","linked list"],["Invert Binary Tree","invert-binary-tree","Easy","tree"],["Maximum Depth of Binary Tree","maximum-depth-of-binary-tree","Easy","tree"],["Binary Tree Level Order Traversal","binary-tree-level-order-traversal","Medium","tree"],["Validate Binary Search Tree","validate-binary-search-tree","Medium","tree"],["Lowest Common Ancestor of a BST","lowest-common-ancestor-of-a-binary-search-tree","Medium","tree"],["Diameter of Binary Tree","diameter-of-binary-tree","Easy","tree"],["Kth Smallest Element in a BST","kth-smallest-element-in-a-bst","Medium","bst"],["Lowest Common Ancestor of a Binary Tree","lowest-common-ancestor-of-a-binary-tree","Medium","tree"],["Kth Largest Element in an Array","kth-largest-element-in-an-array","Medium","heap"],["K Closest Points to Origin","k-closest-points-to-origin","Medium","heap"],["Task Scheduler","task-scheduler","Medium","heap"],["Find Median from Data Stream","find-median-from-data-stream","Hard","heap"],["Merge k Sorted Lists","merge-k-sorted-lists","Hard","heap"],["Number of Islands","number-of-islands","Medium","graph"],["Clone Graph","clone-graph","Medium","graph"],["Rotting Oranges","rotting-oranges","Medium","graph"],["Pacific Atlantic Water Flow","pacific-atlantic-water-flow","Medium","graph"],["Course Schedule","course-schedule","Medium","graph"],["Course Schedule II","course-schedule-ii","Medium","graph"],["Word Ladder","word-ladder","Hard","graph"],["Network Delay Time","network-delay-time","Medium","graph"],["Subsets","subsets","Medium","backtracking"],["Combination Sum","combination-sum","Medium","backtracking"],["Permutations","permutations","Medium","backtracking"],["Word Search","word-search","Medium","backtracking"],["Climbing Stairs","climbing-stairs","Easy","dp"],["House Robber","house-robber","Medium","dp"],["House Robber II","house-robber-ii","Medium","dp"],["Coin Change","coin-change","Medium","dp"],["Longest Palindromic Substring","longest-palindromic-substring","Medium","dp"],["Longest Increasing Subsequence","longest-increasing-subsequence","Medium","dp"],["Longest Common Subsequence","longest-common-subsequence","Medium","dp"],["Unique Paths","unique-paths","Medium","dp"],["Edit Distance","edit-distance","Medium","dp"],["Single Number","single-number","Easy","bit"],["Number of 1 Bits","number-of-1-bits","Easy","bit"],["Jump Game","jump-game","Medium","greedy"]];
+/* ---------- 8-week curriculum ---------- */
+/* dsa/java/spring are episode numbers from the real playlists.
+   spring entries: ["ca",n] = Coder Army, ["amig",n] = Amigoscode. */
+
+const WEEKS = [
+  {
+    n: 1, theme: "Foundations",
+    focus: "Hashmaps, Java internals, first Spring endpoint",
+    dsa: [41, 42, 28],
+    spring: [["amig", 19], ["amig", 2], ["ca", 1], ["ca", 2], ["ca", 4]],
+    java: [22, 27, 29],
+    pn: 9,
+    build: [
+      "Scaffold: Java 21 + Spring Boot + Postgres in Docker",
+      "First GET endpoint returning a list from a service",
+      "POST endpoint + validation skeleton",
+      "Wire controller → service → repository with interfaces",
+      "Push to GitHub with a README stub",
+      "Postman collection for both endpoints"
+    ],
+    career: [
+      "Benchmark bands on levels.fyi, AmbitionBox, Glassdoor — write your target number",
+      "Resume v1: backend, metrics-first, one page",
+      "Resume v2: platform / cloud angle",
+      "LinkedIn overhaul + open-to-work (recruiters only)",
+      "Build the 40-company list in switch-tracker.csv",
+      "Send 10 alumni referral messages"
+    ],
+    sql: ["Joins: inner, left, self — write 10 queries", "GROUP BY + HAVING: revenue per customer", "Subqueries vs CTEs — rewrite 5 queries"],
+    lld: ["SOLID in Java: refactor one class", "Strategy pattern: swap payment providers", "Factory + builder: object creation"]
+  },
+  {
+    n: 2, theme: "Momentum",
+    focus: "Sliding window, binary search, stacks — and the Spring container",
+    dsa: [10, 11, 47, 48, 51, 35, 37],
+    spring: [["ca", 5], ["ca", 6], ["ca", 7], ["ca", 9], ["ca", 10]],
+    java: [32, 33, 35],
+    pn: 11,
+    build: [
+      "Bean scopes: singleton vs prototype, prove it with a counter",
+      "Break a circular dependency, then fix it three ways",
+      "Lifecycle hooks: log @PostConstruct → @PreDestroy order",
+      "@Value + application.yml: externalise config",
+      "Profiles: dev / test / prod with different datasources",
+      "Write your own /health endpoint (before Actuator)"
+    ],
+    career: [
+      "15 applications this week — 3 per day",
+      "5 referral requests to alumni",
+      "1 mock interview (Pramp or a friend)",
+      "Follow up on every Week-1 referral",
+      "CTC drill: say the band answer out loud 10 times",
+      "Update switch-tracker.csv after every application"
+    ],
+    sql: ["Indexes: run EXPLAIN ANALYZE on 3 queries", "Window functions: ROW_NUMBER, RANK, LAG", "Normalisation: 1NF → 3NF on a messy schema"],
+    lld: ["Builder pattern for a request object", "Observer pattern: event listeners", "Singleton vs DI — why Spring prefers DI"]
+  },
+  {
+    n: 3, theme: "Depth",
+    focus: "Linked lists, trees, and an API that looks professional",
+    dsa: [17, 19, 20, 27, 75, 76, 77, 78],
+    spring: [["ca", 11], ["ca", 12], ["ca", 16], ["ca", 17], ["ca", 18], ["amig", 17]],
+    java: [37, 39, 40, 41],
+    pn: 12,
+    build: [
+      "CRUD: entity, repository, service, controller",
+      "DTOs in and out — never expose the entity",
+      "Bean validation with @Valid + custom messages",
+      "@RestControllerAdvice handler with one error shape",
+      "Profiles + YAML: dev / prod split",
+      "Apply the 10 REST best practices checklist"
+    ],
+    career: [
+      "15 applications, 5 referrals",
+      "2 mock interviews",
+      "LLD on paper: URL shortener",
+      "LLD on paper: rate limiter",
+      "CTC drill: never reveal your current CTC first",
+      "Ask 3 recruiters for the band before the first call"
+    ],
+    sql: ["Transactions: BEGIN / COMMIT / ROLLBACK demo", "Isolation: reproduce a dirty read", "Deadlocks: read the log, explain one"],
+    lld: ["URL shortener: API, schema, hashing", "Rate limiter: token bucket vs sliding window", "Parking lot: classes and invariants"]
+  },
+  {
+    n: 4, theme: "Persistence",
+    focus: "LCA, BST, heaps — and how Hibernate actually works",
+    dsa: [80, 81, 82, 85, 86, 57, 58, 60],
+    spring: [["amig", 11], ["ca", 28], ["ca", 29], ["ca", 30], ["ca", 31]],
+    java: [43, 44],
+    pn: 7,
+    build: [
+      "Flyway V1__init.sql + Dockerised Postgres",
+      "Entities: @OneToMany / @ManyToOne for orders and items",
+      "Reproduce an N+1, then fix it with @EntityGraph",
+      "Prove the first-level cache with two finds",
+      "Testcontainers: one integration test on real Postgres",
+      "Add pagination to the list endpoint"
+    ],
+    career: [
+      "10 quality applications — no spray",
+      "2 mock interviews",
+      "Draw your target company's architecture from memory, then fix the gaps",
+      "Draw the video-transcoding pipeline",
+      "Draw your second target company's stack: services, DB, deploy",
+      "Write the 90-second story for each project"
+    ],
+    sql: ["N+1: count the statements in the query log", "Lazy vs eager: measure both", "Cascade rules: when delete should not cascade"],
+    lld: ["Repository vs DAO — where transactions belong", "Entity vs DTO mapping strategies", "Pagination + sorting API design"]
+  },
+  {
+    n: 5, theme: "Graphs",
+    focus: "BFS/DFS, topological sort, Dijkstra — plus the data layer",
+    dsa: [88, 89, 90, 91, 92, 93, 94, 98, 104],
+    spring: [["ca", 32], ["ca", 33], ["ca", 34]],
+    java: [45, 46, 47],
+    pn: 8,
+    build: [
+      "Spring Data JPA: derived queries, JPQL, native",
+      "Pagination + projection: return only what the UI needs",
+      "@Transactional: prove rollback on a checked exception",
+      "Propagation: REQUIRES_NEW audit-log demo",
+      "Isolation: reproduce a non-repeatable read",
+      "Repository tests with Testcontainers"
+    ],
+    career: [
+      "Keep 10 live applications in the pipeline",
+      "3 mock interviews this week",
+      "HLD basics: design a feed",
+      "HLD basics: design chat",
+      "HLD basics: ride-hailing at 1/100 scale",
+      "Cloud depth: K8s probes + HPA, write the YAML"
+    ],
+    sql: ["Query tuning: 2s → 200ms", "Composite indexes and column order", "EXPLAIN: seq scan vs index scan vs bitmap"],
+    lld: ["Feed fan-out: push vs pull", "Chat: delivery, ordering, presence", "Idempotency keys for a payment API"]
+  },
+  {
+    n: 6, theme: "Security + DP",
+    focus: "Recursion, backtracking, 1D DP — and JWT done properly",
+    dsa: [66, 67, 68, 71, 73, 105, 106, 107, 108],
+    spring: [["ca", 35], ["amig", 9], ["ca", 40]],
+    java: [50, 51],
+    pn: 9,
+    build: [
+      "SecurityFilterChain: permit /auth/**, protect the rest",
+      "JWT access token: issue, verify, expire",
+      "Refresh-token rotation + logout",
+      "BCrypt password hashing — no plaintext anywhere",
+      "MockMvc tests for 200 / 401 / 403",
+      "Mockito unit tests for the service layer"
+    ],
+    career: [
+      "Company-specific prep for every live process",
+      "Write 6 STAR stories — one page each",
+      "2 mock interviews",
+      "Salary talk: anchor on the band, not your CTC",
+      "Ask for the level before the number",
+      "Follow up with every silent recruiter"
+    ],
+    sql: ["Row-level security concept: tenant_id everywhere", "Audit tables: who changed what", "Soft delete vs hard delete — pick and justify"],
+    lld: ["JWT vs session: tradeoffs", "Refresh-token storage: cookie vs body", "RBAC vs ABAC"]
+  },
+  {
+    n: 7, theme: "Production",
+    focus: "2D DP, greedy, bits — and a deploy you can demo",
+    dsa: [109, 110, 114, 115, 116, 121, 122],
+    spring: [["amig", 8], ["amig", 14], ["ca", 19], ["ca", 20]],
+    java: [56, 57],
+    pn: 7,
+    build: [
+      "Actuator: health, metrics, info — secured",
+      "Multi-stage Dockerfile, image under 200 MB",
+      "GitHub Actions: build, test, push image",
+      "Deploy to AWS ECS Fargate behind an ALB",
+      "Redis cache on one hot endpoint",
+      "README + architecture diagram + curl examples"
+    ],
+    career: [
+      "Final rounds — confirm every slot this week",
+      "Collect 2 offers if possible",
+      "Negotiate: level first, then number",
+      "Get the offer in writing before you respond",
+      "Prepare answers for the 10 common rejection reasons",
+      "Keep the pipeline alive until signed"
+    ],
+    sql: ["Redis vs Postgres: what belongs where", "Cache invalidation for one endpoint", "HikariCP pool sizing"],
+    lld: ["Design a notification service", "Design a file-upload service", "Design an idempotent payment endpoint"]
+  },
+  {
+    n: 8, theme: "Close",
+    focus: "Revision, mocks, offers — finish strong",
+    dsa: [120, 126],
+    spring: [["amig", 18]],
+    java: [],
+    pn: 0,
+    build: [
+      "Case study: problem → design → tradeoffs → result",
+      "Final README + 3-minute demo video",
+      "Pin the project on GitHub and LinkedIn"
+    ],
+    career: [
+      "Accept the best offer",
+      "Background-check documents ready",
+      "Resign professionally: notice, handover doc",
+      "Keep interviewing until the offer is signed",
+      "Thank-you notes to every referrer",
+      "Update resume with the new role"
+    ],
+    sql: ["Revise the 10 SQL questions you got wrong", "Revise transactions + isolation", "Revise indexing"],
+    lld: ["Mock LLD round: 45 min, whiteboard", "Mock HLD round: 45 min", "Revise your 3 project stories"]
+  }
+];
+
+const QUOTES = [
+  ["You are not underpaid because you lack talent. You are underpaid because your work is invisible.", "switch notes"],
+  ["The market doesn't pay for effort. It pays for proof.", "switch notes"],
+  ["One more problem solved is one less question you fumble.", "switch notes"],
+  ["You don't need ten years. You need 56 days of showing up.", "switch notes"],
+  ["Every rejection is data. Every offer is a number.", "switch notes"],
+  ["Nobody remembers the tutorial you watched. They remember what you shipped.", "switch notes"],
+  ["Your current salary is a fact about your past, not a ceiling on your future.", "switch notes"],
+  ["Apply before you feel ready. Ready is a feeling; offers are evidence.", "switch notes"],
+  ["The gap between your current band and your target band is not talent. It's positioning and reps.", "switch notes"],
+  ["You are one good project away from a different life.", "switch notes"],
+  ["Don't optimise the resume for the job you have. Optimise it for the job you want.", "switch notes"],
+  ["Interviews are a skill. Skills are built, not discovered.", "switch notes"],
+  ["The best time to apply was yesterday. The second best is after today's two problems.", "switch notes"],
+  ["Consistency beats intensity. 56 small days beat three heroic ones.", "switch notes"],
+  ["You already do the work. Now learn to describe it in numbers.", "switch notes"],
+  ["A company that caps your hike at 30% is telling you its ceiling, not yours.", "switch notes"],
+  ["Say the band, not the number. Anchor high, stay warm, stay quiet.", "switch notes"],
+  ["If you can't explain it on a whiteboard, you don't own it yet.", "switch notes"],
+  ["Two offers turn a request into a negotiation.", "switch notes"],
+  ["The project is the interview. Everything else is preparation.", "switch notes"],
+  ["Speed comes from patterns, not from typing faster.", "switch notes"],
+  ["You're not behind. You started late and you're moving fast.", "switch notes"],
+  ["Cut the video, keep the problem.", "switch notes"],
+  ["Someone with half your skill is earning double because they applied.", "switch notes"],
+  ["Your ten-month tenure isn't a weakness. It's proof you can own production.", "switch notes"],
+  ["Rest is part of the plan. Burnout is not a badge.", "switch notes"],
+  ["Do the boring follow-up. That's where offers hide.", "switch notes"],
+  ["The offer letter doesn't care how you felt on day 23.", "switch notes"],
+  ["Write the story until it sounds like someone else's success.", "switch notes"],
+  ["56 days from now you'll have an offer or a portfolio. Both beat this.", "switch notes"],
+  ["You do not rise to the level of your goals. You fall to the level of your systems.", "James Clear"],
+  ["Discipline equals freedom.", "Jocko Willink"],
+  ["Luck is what happens when preparation meets opportunity.", "Seneca"]
+];
+
+/* ---------- plan builder ---------- */
+const TRACK_LABEL = { dsa: "DSA", java: "Java", spring: "Spring", build: "Build", career: "Career", sql: "SQL", review: "Review" };
+
+function spread(items, buckets) {
+  const out = Array.from({ length: buckets }, () => []);
+  if (!items.length) return out;
+  items.forEach((it, i) => out[Math.min(buckets - 1, Math.floor(i * buckets / items.length))].push(it));
+  return out;
+}
+
+/* Spring and Java alternate so no day stacks three videos. */
+function mergeTech(w) {
+  const a = w.spring.map(([src, ep]) => ({ src, ep }));
+  const b = w.java.map(ep => ({ src: "java", ep }));
+  const out = [];
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    if (a[i]) out.push(a[i]);
+    if (b[i]) out.push(b[i]);
+  }
+  return out;
+}
+
+function videoTask(day, track, ep) {
+  const src = track === "dsa" ? DSA_EP[ep] : track === "java" ? JAVA_EP[ep] : null;
+  const meta = src || (track === "ca" ? SPRING_EP[ep] : AMIG_EP[ep]);
+  const [title, secs, id] = meta;
+  const mins = Math.max(4, Math.round(secs / 90)); // watch at 1.5x
+  const owner = track === "dsa" ? PLAYLISTS.dsa : track === "java" ? PLAYLISTS.java : track === "ca" ? PLAYLISTS.spring : PLAYLISTS.amig;
+  const realTrack = track === "amig" ? "spring" : track === "ca" ? "spring" : track;
+  const epLabel = track === "ca" || track === "amig" ? "" : `Ep ${ep} · `;
+  return {
+    id: `d${day}-${realTrack}-${ep}`,
+    day,
+    track: realTrack,
+    kind: "video",
+    label: TRACK_LABEL[realTrack],
+    title,
+    meta: `${epLabel}${mins} min at 1.5× · ${owner.by}`,
+    mins,
+    href: `https://youtu.be/${id}`,
+    vid: id,
+    ghost: String(ep)
+  };
+}
+
+function problemTask(day, idx, slot) {
+  const [name, slug, diff, pattern] = PROBLEMS[idx];
+  return {
+    id: `d${day}-solve-${slot}`,
+    day,
+    track: "dsa",
+    kind: "problem",
+    label: "Solve",
+    title: name,
+    meta: `${diff} · ${pattern} · ~30 min`,
+    mins: 30,
+    href: `https://leetcode.com/problems/${slug}/`,
+    ghost: String(idx + 1)
+  };
+}
+
+function plainTask(day, track, kind, label, title, mins, slot) {
+  return { id: `d${day}-${track}-${slot}`, day, track, kind, label, title, meta: `~${mins} min`, mins, href: null, ghost: "" };
+}
+
+function buildPlan() {
+  const days = [];
+  let pc = 0;
+
+  for (const w of WEEKS) {
+    const base = days.length + 1;
+    const dsaB = spread(w.dsa, 6);
+    const techB = spread(mergeTech(w), 6);
+    const buildB = spread(w.build, 6);
+    const careerB = spread(w.career, 6);
+    const skillB = spread(
+      w.sql.map((s, i) => ({ kind: "sql", text: s, i }))
+        .concat(w.lld.map((s, i) => ({ kind: "lld", text: s, i })))
+        .sort((a, b) => (a.i - b.i) || (a.kind < b.kind ? -1 : 1)),
+      6
+    );
+    const probB = spread(PROBLEMS.slice(pc, pc + w.pn).map((_, i) => pc + i), 6);
+    pc += w.pn;
+
+    for (let d = 0; d < 7; d++) {
+      const day = base + d;
+      const tasks = [];
+      let s = 0;
+
+      if (d < 6) {
+        (dsaB[d] || []).forEach(ep => tasks.push(videoTask(day, "dsa", ep)));
+        (probB[d] || []).forEach((pi, k) => tasks.push(problemTask(day, pi, ++s)));
+        (techB[d] || []).forEach(({ src, ep }) => tasks.push(videoTask(day, src, ep)));
+        if (buildB[d].length) tasks.push(plainTask(day, "build", "build", "Build", buildB[d][0], 45, 1));
+        if (careerB[d].length) tasks.push(plainTask(day, "career", "career", "Career", careerB[d][0], 25, 1));
+        (skillB[d] || []).forEach(sk => tasks.push(plainTask(day, sk.kind === "sql" ? "sql" : "review", sk.kind, sk.kind.toUpperCase(), sk.text, 20, sk.i + 1)));
+      } else {
+        tasks.push(plainTask(day, "review", "review", "Review", "Re-solve 2 problems you failed this week", 45, 1));
+        tasks.push(plainTask(day, "dsa", "review", "Solve", "One timed medium — 25 min, no hints, no editorial", 25, 2));
+        tasks.push(plainTask(day, "career", "career", "Career", w.career[w.career.length - 1] || "Weekly pipeline review", 25, 2));
+        tasks.push(plainTask(day, "review", "mock", "Mock", w.n >= 8 ? "Final mock: 45 min, full loop" : "Mock interview: 1 DSA + 1 project deep-dive", 45, 3));
+        tasks.push(plainTask(day, "review", "review", "Review", "Write this week's pattern template from memory", 25, 4));
+        tasks.push(plainTask(day, "build", "build", "Build", "Weekly review: commit, push, update README", 25, 2));
+      }
+
+      days.push({
+        day,
+        week: w.n,
+        theme: w.theme,
+        focus: w.focus,
+        tasks
+      });
+    }
+  }
+  return days;
+}
+
+const DAYS = buildPlan();
+
+/* ---------- briefs & resources (Days 1–3) ----------
+   Build and LLD tasks have no video/problem link, so they carry a written
+   brief (what to actually do) plus curated resources. Keyed by task id. */
+const TASK_EXTRAS = {
+  "d1-build-1": {
+    summary: "Runnable Java 21 + Spring Boot + Postgres skeleton, started with one command.",
+    brief: "You need a boring, repeatable base before the real work starts. By the end of this task the repo should come up on any machine with one command, and the app should be talking to Postgres without a manual install.",
+    steps: [
+      "Generate the project on start.spring.io: Maven, Java 21, Spring Web, Spring Data JPA, PostgreSQL Driver, Validation.",
+      "Add compose.yaml with postgres:16-alpine, POSTGRES_DB=switch56, a named volume, and port 5432:5432.",
+      "Point application.yml at jdbc:postgresql://localhost:5432/switch56 and read the username/password from environment variables.",
+      "Run docker compose up -d, then ./mvnw spring-boot:run. The app must start without a locally installed Postgres.",
+      "Add GET /api/ping returning {\"status\":\"ok\"}. Commit and push with a README stub: how to run, ports, env vars."
+    ],
+    done: "docker compose up -d plus ./mvnw spring-boot:run works from a clean checkout, and /api/ping returns 200.",
+    links: [
+      { label: "Spring Initializr", url: "https://start.spring.io" },
+      { label: "Docker Compose docs", url: "https://docs.docker.com/compose/" },
+      { label: "Spring Boot dev services", url: "https://docs.spring.io/spring-boot/reference/features/dev-services.html" }
+    ]
+  },
+  "d2-build-1": {
+    summary: "Controller → service → in-memory list, returning clean JSON.",
+    brief: "This task is about the shape of a layered endpoint, not persistence. Hard-code the data if needed; what matters is a thin controller and a service that owns the logic.",
+    steps: [
+      "Create a Task record with id, title, done.",
+      "TaskService holds a List<Task> seeded with three items and exposes List<Task> all().",
+      "TaskController uses @RestController and @RequestMapping(\"/api/tasks\"); GET delegates to the service.",
+      "Keep the controller free of loops, filtering, and data creation — it should only translate HTTP into a service call.",
+      "Test with curl localhost:8080/api/tasks and confirm a JSON array with three objects."
+    ],
+    done: "GET returns the list and the controller body is a single delegation line.",
+    links: [
+      { label: "Spring MVC: mapping requests", url: "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html" },
+      { label: "Baeldung: @RequestMapping", url: "https://www.baeldung.com/spring-requestmapping" },
+      { label: "Spring guide: REST service", url: "https://spring.io/guides/gs/rest-service/" }
+    ]
+  },
+  "d3-build-1": {
+    summary: "POST that validates input, returns 201 + Location, and one error shape.",
+    brief: "A POST endpoint is where an API starts to look professional or improvised. Get the status codes and the error body right now, and every later endpoint inherits the pattern.",
+    steps: [
+      "Create CreateTaskRequest as a record with @NotBlank title and @Size(max = 120).",
+      "POST /api/tasks takes @Valid @RequestBody, delegates to the service, and returns 201 with a Location header for the new task.",
+      "Add @RestControllerAdvice with one handler for MethodArgumentNotValidException returning {timestamp, status, error, message, path}.",
+      "Test a valid body (201 + Location) and a blank title (400 + the field message).",
+      "Make every validation failure return the same error shape — no default Spring error page."
+    ],
+    done: "Both cases behave as above and the error JSON has the same fields for every field error.",
+    links: [
+      { label: "Spring: validation", url: "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-validation.html" },
+      { label: "Jakarta Bean Validation 3.0", url: "https://jakarta.ee/specifications/bean-validation/3.0/" }
+    ]
+  },
+  "d1-review-1": {
+    summary: "Read SOLID, then refactor one real class without changing behaviour.",
+    brief: "The point is to feel a violation in code you own, not to recite the acronym. Pick a 40–80 line class with an if/else on type, a long method, or a hard-coded dependency.",
+    steps: [
+      "Read the Baeldung SOLID guide once — enough to recognise the five smells, not to memorise definitions.",
+      "Pick one class in your own project that smells: a long method, a large class, or a switch on type.",
+      "Name the principle it breaks in one sentence. If you cannot, pick a different class.",
+      "Refactor in small commits and run the tests after each one; behaviour must not change.",
+      "Write two lines in your note: what it looked like before, what it looks like now."
+    ],
+    done: "The class is smaller or has fewer reasons to change, tests still pass, and you can name the SOLID letter you fixed.",
+    links: [
+      { label: "Baeldung: SOLID in Java", url: "https://www.baeldung.com/solid-principles" },
+      { label: "Refactoring catalog", url: "https://refactoring.guru/refactoring/catalog" },
+      { label: "Awesome Low-Level Design", url: "https://github.com/ashishps1/awesome-low-level-design" }
+    ]
+  },
+  "d3-review-2": {
+    summary: "Replace a provider if/else with interchangeable strategies.",
+    brief: "Strategy is the pattern you will actually use at work: one interface, several implementations, chosen at runtime. The test is whether adding a new provider touches zero existing strategy classes.",
+    steps: [
+      "Read the Refactoring Guru Strategy page for intent and structure; skim the Baeldung Java example.",
+      "Start with a PaymentService that has if/else per provider (CARD, UPI, WALLET).",
+      "Extract PaymentStrategy with pay(Order) and implement one class per provider.",
+      "Inject Map<String, PaymentStrategy> (Spring keys it by bean name) or build the map in a @Configuration, then look up the strategy at runtime.",
+      "Add a fourth provider without editing the existing strategy classes."
+    ],
+    done: "Adding a provider means adding one class and one lookup entry, not editing the service's if/else.",
+    links: [
+      { label: "Refactoring Guru: Strategy", url: "https://refactoring.guru/design-patterns/strategy" },
+      { label: "Baeldung: Strategy in Java", url: "https://www.baeldung.com/java-strategy-pattern" },
+      { label: "Awesome Low-Level Design", url: "https://github.com/ashishps1/awesome-low-level-design" }
+    ]
+  }
+};
+
+for (const d of DAYS) {
+  for (const t of d.tasks) {
+    const extra = TASK_EXTRAS[t.id];
+    if (extra) Object.assign(t, extra);
+  }
+}
+
+/* ---------- constants ---------- */
+const KEY = "switch56.v2";
+const TZ = "America/Los_Angeles";
+const TOTAL_DAYS = 56;
+const RING = 326.73;
+
+const PT_DATE = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
+const PT_TIME = new Intl.DateTimeFormat("en-US", { timeZone: TZ, hourCycle: "h23", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+const ACCENT = { dsa: "var(--dsa)", spring: "var(--spring)", java: "var(--java)", build: "var(--build)", career: "var(--career)", sql: "var(--sql)", review: "var(--review)" };
+const TRACK_ORDER = ["dsa", "spring", "java", "build", "career", "sql", "review"];
+const TRACK_NAME = { dsa: "DSA", spring: "Spring", java: "Java", build: "Build", career: "Career", sql: "SQL", review: "Review / LLD" };
+
+const ICONS = {
+  problem: '<svg viewBox="0 0 24 24"><path d="M9 6 4 12l5 6"/><path d="m15 6 5 6-5 6"/></svg>',
+  build: '<svg viewBox="0 0 24 24"><path d="M14.5 3.5 4 14l6 6L20.5 9.5"/><path d="m3 21 3.5-1.5"/></svg>',
+  career: '<svg viewBox="0 0 24 24"><path d="M4 17v3h16v-3"/><path d="M12 3v11"/><path d="m7.5 9.5 4.5 4.5 4.5-4.5"/></svg>',
+  sql: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg>',
+  lld: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/></svg>',
+  mock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg>',
+  review: '<svg viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></svg>'
+};
+const LOCK_SVG = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+
+const $ = id => document.getElementById(id);
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+const ptDate = () => PT_DATE.format(new Date());
+const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const dayDiff = (a, b) => Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 864e5);
+const fmtDate = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const fmtMins = m => m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+const TASKS = new Map();
+DAYS.forEach(d => d.tasks.forEach(t => TASKS.set(t.id, t)));
+
+/* ---------- state ---------- */
+function defaults() { return { v: 2, start: ptDate(), done: {}, notes: {}, qoff: 0, theme: "dark", chart: "day" }; }
+
+function load() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (!raw || raw.v !== 2 || typeof raw.start !== "string") return defaults();
+    return { v: 2, start: raw.start, done: raw.done || {}, notes: raw.notes && typeof raw.notes === "object" ? raw.notes : {}, qoff: raw.qoff || 0, theme: raw.theme || "dark", chart: raw.chart === "all" ? "all" : "day" };
+  } catch (e) { return defaults(); }
+}
+
+let state = load();
+let viewDay = 1;
+let chartMode = state.chart || "day";
+let LOCKED = new Map();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { } };
+
+const isDone = t => !!state.done[t.id];
+
+/* Notes are keyed by task id: { t: "what I learned", at: "YYYY-MM-DD" }.
+   Older exports may hold a bare string, so both shapes are accepted. */
+const noteOf = id => {
+  const raw = state.notes && state.notes[id];
+  if (!raw) return null;
+  const text = typeof raw === "string" ? raw : raw.t;
+  if (!text || !String(text).trim()) return null;
+  return { t: String(text), at: typeof raw === "string" ? "" : (raw.at || "") };
+};
+const noteCount = () => Object.keys(state.notes || {}).filter(id => noteOf(id)).length;
+const todayIndex = () => clamp(dayDiff(state.start, ptDate()) + 1, 1, TOTAL_DAYS);
+const dayOf = n => DAYS[n - 1];
+
+function dayDone(n) { return dayOf(n).tasks.filter(isDone).length; }
+function dayAll(n) { return dayDone(n) === dayOf(n).tasks.length; }
+
+/* A subject's day is unlocked only when every earlier day of that same
+   subject is cleared. Same-day tasks never block each other. */
+function computeLocks() {
+  const blocked = {};
+  const map = new Map();
+  for (const d of DAYS) {
+    for (const t of d.tasks) if (blocked[t.track] !== undefined) map.set(t.id, blocked[t.track]);
+    for (const t of d.tasks) if (!isDone(t) && blocked[t.track] === undefined) blocked[t.track] = d.day;
+  }
+  return map;
+}
+
+function streak() {
+  const t = todayIndex();
+  let s = 0;
+  for (let d = t; d >= 1; d--) {
+    if (d === t && !dayAll(d)) continue;
+    if (dayAll(d)) s++; else break;
+  }
+  return s;
+}
+
+function carried(day) {
+  const out = [];
+  for (let d = 1; d < day; d++) dayOf(d).tasks.forEach(t => { if (!isDone(t)) out.push(t); });
+  return out;
+}
+
+function ownMins(day) {
+  return dayOf(day).tasks.filter(t => !isDone(t)).reduce((s, t) => s + t.mins, 0);
+}
+
+/* ---------- theme ---------- */
+function applyTheme(t) {
+  state.theme = t;
+  document.documentElement.dataset.theme = t;
+  const b = $("themeBtn");
+  b.textContent = t === "light" ? "☾" : "☀";
+  b.title = t === "light" ? "Switch to dark" : "Switch to light";
+  b.setAttribute("aria-label", b.title);
+}
+
+/* ---------- rendering ---------- */
+function thumb(t, locked, done) {
+  const img = t.vid
+    ? `<img class="thumb-img" src="https://i.ytimg.com/vi/${t.vid}/mqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`
+    : `<span class="thumb-icon">${ICONS[t.kind] || ICONS.review}</span>`;
+  const play = t.vid && !locked && !done
+    ? `<span class="play"><span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>` : "";
+  const mask = locked ? `<span class="lockmask">${LOCK_SVG}</span>` : "";
+  return `<div class="thumb">${img}${play}${mask}
+    <span class="badge">${t.label}</span>
+    ${t.ghost ? `<div class="ghost">${t.ghost}</div>` : ""}
+    <span class="daytag">${t.day < viewDay ? `↩ day ${t.day}` : `day ${t.day}`}</span>
+    ${done ? '<div class="stamp">✓</div>' : ""}
+  </div>`;
+}
+
+function card(t) {
+  const done = isDone(t);
+  const lockDay = LOCKED.get(t.id);
+  const locked = lockDay !== undefined;
+  const note = noteOf(t.id);
+  const cta = t.kind === "problem" ? "Solve" : "Watch";
+  const noteBtn = (done || note)
+    ? `<button class="btn btn-note${note ? " has-note" : ""}" data-note="${t.id}" title="${note ? "View or edit your note" : "Add a learning note"}">${note ? "Note" : "Add note"}</button>`
+    : "";
+  const briefBtn = t.brief
+    ? `<button class="btn btn-brief" data-brief="${t.id}" title="Read the full brief and resources">Brief</button>`
+    : "";
+  const linkChips = (Array.isArray(t.links) ? t.links : [])
+    .map(l => `<a class="chip chip-link" href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.url)}">${esc(l.label)} ↗</a>`)
+    .join("");
+  const actions = locked
+    ? `<button class="btn btn-locked" disabled>Locked</button>` + briefBtn
+    : `<button class="btn ${done ? "btn-undo" : "btn-done"}" data-toggle="${t.id}" title="${done ? "Mark as not done" : "Mark done and write a note"}">${done ? "Undo" : "Done"}</button>` +
+      (t.href ? `<a class="btn" href="${t.href}" target="_blank" rel="noopener">${cta} ↗</a>` : "") + noteBtn + briefBtn;
+  const chip = locked
+    ? `<span class="chip lockchip">Finish day ${lockDay} ${TRACK_NAME[t.track]} first</span>`
+    : (t.href ? `<a class="chip" href="${t.href}" target="_blank" rel="noopener">${t.kind === "problem" ? "leetcode.com" : "youtube.com"}</a>` : "") + linkChips;
+  const preview = note
+    ? `<button type="button" class="card-note" data-note="${t.id}" title="Open your note">
+        <span class="cn-k">✎ note</span>
+        <span class="cn-t">${esc(note.t.replace(/\s+/g, " ").slice(0, 180))}${note.t.length > 180 ? "…" : ""}</span>
+      </button>`
+    : "";
+  return `<article class="card${done ? " is-done" : ""}${locked ? " is-locked" : ""}${note ? " has-note" : ""}" data-id="${t.id}" style="--accent:${ACCENT[t.track] || "var(--dsa)"}">
+    ${thumb(t, locked, done)}
+    <div class="card-body">
+      <h3>${esc(t.title)}</h3>
+      <p class="meta">${esc(t.meta)}</p>
+      ${t.summary ? `<p class="summary">${esc(t.summary)}</p>` : ""}
+      ${preview}
+      <div class="chips">${chip}</div>
+      <div class="card-actions">${actions}</div>
+    </div>
+  </article>`;
+}
+
+function emptyBlock(title, sub) {
+  return `<div class="empty"><div class="empty-check">✓</div><div><h3>${title}</h3><p>${sub}</p></div></div>`;
+}
+
+function renderHero() {
+  const t = todayIndex();
+  const d = dayOf(viewDay);
+  const w = WEEKS[d.week - 1];
+  const doneToday = dayDone(viewDay);
+  const totalToday = d.tasks.length;
+  const pct = totalToday ? Math.round(doneToday / totalToday * 100) : 0;
+
+  $("dayNum").textContent = viewDay;
+  $("dayEyebrow").textContent = `Day ${viewDay} of 56 · Week ${w.n} · ${w.theme}`;
+  $("dayFocus").textContent = d.focus;
+  $("dayDate").textContent = fmtDate(addDays(state.start, viewDay - 1)) + (viewDay === t ? " · today (PT)" : viewDay < t ? " · past" : " · upcoming");
+
+  $("pct").textContent = pct + "%";
+  $("ringLabel").textContent = viewDay === t ? "today" : "this day";
+  $("ringFg").style.strokeDashoffset = RING - (RING * pct / 100);
+
+  const allDone = DAYS.reduce((s, day) => s + day.tasks.filter(isDone).length, 0);
+  const allTotal = DAYS.reduce((s, day) => s + day.tasks.length, 0);
+  $("statDone").textContent = allDone;
+  $("statLeft").textContent = allTotal - allDone;
+  $("statStreak").textContent = streak();
+  $("statDays").textContent = Math.max(0, TOTAL_DAYS - t + 1);
+
+  const old = carried(t);
+  const pill = $("carryPill");
+  pill.textContent = old.length ? `${old.length} carried` : "all caught up";
+  pill.classList.toggle("zero", old.length === 0);
+
+  $("todayLoad").textContent = old.length
+    ? `${fmtMins(ownMins(t))} today · ${old.length} behind`
+    : `${fmtMins(ownMins(t))} left today · ${doneToday}/${totalToday} done`;
+
+  const q = QUOTES[(state.qoff + viewDay - 1) % QUOTES.length];
+  $("quoteText").textContent = q[0];
+  $("quoteAuthor").textContent = q[1] === "switch notes" ? "— switch notes" : `— ${q[1]}`;
+}
+
+function renderRows() {
+  const t = todayIndex();
+  const todayRow = $("todayRow");
+  const nextRow = $("nextRow");
+  const today = dayOf(viewDay);
+  const old = viewDay === t ? carried(t) : [];
+  const lockedToday = today.tasks.filter(x => LOCKED.has(x.id) && !isDone(x)).length;
+
+  $("todayTitle").textContent = viewDay === t ? "Today's lineup" : `Day ${viewDay} lineup`;
+  $("todaySub").textContent = viewDay === t
+    ? `${today.tasks.length} tasks · ${fmtMins(ownMins(t))} today${old.length ? ` + ${old.length} carried` : ""}${lockedToday ? ` · ${lockedToday} locked` : ""}`
+    : `${today.theme} · ${today.tasks.length} tasks${lockedToday ? ` · ${lockedToday} locked` : ""}`;
+
+  const shown = old.slice(-30);
+  const more = old.length - shown.length;
+  const carryCards = (more > 0
+    ? `<article class="card" style="--accent:var(--career)"><div class="thumb" style="height:74px"><span class="thumb-icon">${ICONS.review}</span></div><div class="card-body"><h3>${more} older unfinished tasks</h3><p class="meta">Still in the 56-day map. Clear the recent ones first.</p></div></article>`
+    : "") + shown.map(card).join("");
+  const todo = today.tasks.filter(x => !isDone(x));
+  const doneCards = today.tasks.filter(isDone).map(card).join("");
+
+  todayRow.innerHTML = todo.map(card).join("") + doneCards + carryCards;
+
+  $("cleared").innerHTML = (todo.length === 0 && old.length === 0)
+    ? emptyBlock(viewDay === t ? "Today is cleared" : `Day ${viewDay} is cleared`, `Nothing pending. Use the extra time to re-solve a problem you failed, or <button type="button" class="linkbtn" data-notes-open>open your notes</button>.`)
+    : "";
+
+  const nextDays = [viewDay + 1, viewDay + 2].filter(n => n <= TOTAL_DAYS);
+  const nextTasks = nextDays.flatMap(n => dayOf(n).tasks).filter(x => !isDone(x)).slice(0, 14);
+  nextRow.innerHTML = nextTasks.length ? nextTasks.map(card).join("") : emptyBlock("You are at the end", "56 days done. Go close the offer.");
+}
+
+/* ---------- progress chart ---------- */
+const PLAN_CUM = (() => {
+  const out = {};
+  for (const tr of TRACK_ORDER) {
+    const arr = new Array(TOTAL_DAYS).fill(0);
+    let m = 0;
+    for (let i = 0; i < TOTAL_DAYS; i++) {
+      for (const task of DAYS[i].tasks) if (task.track === tr) m += task.mins;
+      arr[i] = m / 60;
+    }
+    out[tr] = arr;
+  }
+  return out;
+})();
+
+const TRACK_SHORT = { dsa: "DSA", spring: "Spring", java: "Java", build: "Build", career: "Career", sql: "SQL", review: "Review" };
+const PLAN_TOTAL = TRACK_ORDER.reduce((s, tr) => s + PLAN_CUM[tr][TOTAL_DAYS - 1], 0);
+const hiddenSeries = new Set();
+let chartGeom = null;
+let doneCum = null;
+
+function doneCumulative() {
+  const out = {};
+  const acc = {};
+  for (const tr of TRACK_ORDER) { out[tr] = new Array(TOTAL_DAYS).fill(0); acc[tr] = 0; }
+  for (let i = 0; i < TOTAL_DAYS; i++) {
+    for (const task of DAYS[i].tasks) if (isDone(task)) acc[task.track] += task.mins;
+    for (const tr of TRACK_ORDER) out[tr][i] = acc[tr] / 60;
+  }
+  return out;
+}
+
+function niceScale(max) {
+  const steps = [1, 2, 5, 10, 15, 20, 25, 30, 50, 100];
+  const step = steps.find(s => Math.ceil(max / s) <= 4) || 100;
+  return { step, max: Math.max(step, Math.ceil(max / step) * step) };
+}
+
+const fmtShort = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+
+function renderChart() {
+  const el = $("chart");
+  const t = todayIndex();
+  const isAll = chartMode === "all";
+  // "Through today" always ends on a week boundary, so it grows one week at a time
+  const maxDay = isAll ? TOTAL_DAYS : Math.min(TOTAL_DAYS, Math.ceil(t / 7) * 7);
+  doneCum = doneCumulative();
+
+  const doneH = TRACK_ORDER.reduce((s, tr) => s + doneCum[tr][TOTAL_DAYS - 1], 0);
+  const pct = PLAN_TOTAL ? Math.round(doneH / PLAN_TOTAL * 100) : 0;
+  $("chartSub").textContent = isAll
+    ? `All 56 days · ${doneH.toFixed(1)}h done of ${PLAN_TOTAL.toFixed(1)}h planned · ${pct}%`
+    : `Through day ${t} · ${doneH.toFixed(1)}h done of ${PLAN_TOTAL.toFixed(1)}h planned · ${pct}%`;
+
+  $("chartDayBtn").classList.toggle("on", !isAll);
+  $("chartDayBtn").setAttribute("aria-pressed", String(!isAll));
+  $("chartAllBtn").classList.toggle("on", isAll);
+  $("chartAllBtn").setAttribute("aria-pressed", String(isAll));
+
+  const W = Math.max(240, el.clientWidth - (el.clientWidth < 620 ? 20 : 28));
+  const H = W < 560 ? 236 : 318;
+  const padL = W < 560 ? 30 : 40, padR = 8, padT = 12, padB = 24;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const X = d => padL + (d - 1) / (maxDay - 1) * plotW;
+
+  const planMax = Math.max(...TRACK_ORDER.map(tr => PLAN_CUM[tr][maxDay - 1]));
+  const doneMax = Math.max(...TRACK_ORDER.map(tr => doneCum[tr][Math.min(t, maxDay) - 1]));
+  const { step: yStep, max: yMax } = niceScale(Math.max(planMax, doneMax));
+  const Y = v => padT + plotH - (v / yMax) * plotH;
+
+  const grid = [];
+  for (let v = 0; v <= yMax + 1e-9; v += yStep) {
+    grid.push(`<line x1="${padL}" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}" class="cg"/>`);
+    grid.push(`<text x="${padL - 6}" y="${Y(v) + 3.2}" class="cy">${v}h</text>`);
+  }
+
+  const xStep = maxDay <= 7 ? (W < 380 ? 2 : 1)
+    : maxDay <= 14 ? (W < 420 ? 3 : 2)
+    : maxDay <= 28 ? 7
+    : (W < 560 ? 14 : 7);
+  const xDays = [];
+  for (let d = 1; d <= maxDay; d += xStep) xDays.push(d);
+  if (xDays[xDays.length - 1] !== maxDay) {
+    if (maxDay - xDays[xDays.length - 1] < xStep * 0.55) xDays[xDays.length - 1] = maxDay;
+    else xDays.push(maxDay);
+  }
+  const xlabs = xDays.map((d, i) => {
+    const anchor = i === 0 ? "start" : d === maxDay ? "end" : "middle";
+    const dx = anchor === "start" ? 2 : anchor === "end" ? -2 : 0;
+    return `<text x="${X(d) + dx}" y="${H - 7}" text-anchor="${anchor}" class="cx-lab">${fmtShort(addDays(state.start, d - 1))}</text>`;
+  });
+
+  const planPath = tr => {
+    let d = "";
+    for (let i = 0; i < maxDay; i++) d += (i ? "L" : "M") + X(i + 1).toFixed(1) + " " + Y(PLAN_CUM[tr][i]).toFixed(1);
+    return d;
+  };
+  const upto = Math.min(t, maxDay);
+  const actualPath = tr => {
+    let d = "";
+    for (let i = 0; i < upto; i++) d += (i ? "L" : "M") + X(i + 1).toFixed(1) + " " + Y(doneCum[tr][i]).toFixed(1);
+    return d;
+  };
+
+  const shown = TRACK_ORDER.filter(tr => !hiddenSeries.has(tr));
+  const plans = shown.map(tr =>
+    `<path class="cplan" d="${planPath(tr)}" fill="none" stroke="var(--${tr})" stroke-width="1.2" stroke-dasharray="4 4" stroke-linecap="round"/>`).join("");
+  const acts = shown.map(tr =>
+    `<path d="${actualPath(tr)}" fill="none" stroke="var(--${tr})" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>` +
+    `<circle cx="${X(upto)}" cy="${Y(doneCum[tr][upto - 1])}" r="3" fill="var(--${tr})" stroke="var(--panel)" stroke-width="1.5"/>`).join("");
+
+  const todayX = X(upto);
+  const anchor = todayX < padL + 30 ? "start" : todayX > W - 46 ? "end" : "middle";
+  const tdx = anchor === "start" ? 4 : anchor === "end" ? -3 : 0;
+  const todayMark = `<line x1="${todayX}" x2="${todayX}" y1="${padT}" y2="${padT + plotH}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 4" opacity=".45"/>
+    <text x="${todayX + tdx}" y="${padT + 8}" text-anchor="${anchor}" class="ctoday">today</text>`;
+
+  const legend = `<div class="clegend">${TRACK_ORDER.map(tr => {
+    const d = doneCum[tr][TOTAL_DAYS - 1], p = PLAN_CUM[tr][TOTAL_DAYS - 1];
+    return `<button class="lg${hiddenSeries.has(tr) ? " off" : ""}" data-series="${tr}" aria-pressed="${!hiddenSeries.has(tr)}" title="${d.toFixed(1)}h of ${p.toFixed(1)}h done"><i style="background:var(--${tr})"></i>${TRACK_SHORT[tr]}<b>${p ? Math.round(d / p * 100) : 0}%</b></button>`;
+  }).join("")}<span class="ckey"><em></em>done<em class="dash"></em>plan</span></div>`;
+
+  el.innerHTML = legend + `<div class="cplot">
+    <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Cumulative study hours per subject: solid is done, dashed is the plan">
+      ${grid.join("")}${xlabs.join("")}
+      ${plans}${todayMark}${acts}
+    </svg>
+    <div class="cx" hidden></div>
+    <div class="ctip" hidden></div>
+  </div>`;
+
+  chartGeom = { W, padL, padR, plotW, maxDay, X };
+}
+
+function hideTip() {
+  const p = $("chart").querySelector(".cplot");
+  if (!p) return;
+  p.querySelector(".cx").hidden = true;
+  p.querySelector(".ctip").hidden = true;
+}
+
+function showTip(clientX) {
+  const p = $("chart").querySelector(".cplot");
+  if (!p || !chartGeom || !doneCum) return;
+  const g = chartGeom;
+  const px = clientX - p.getBoundingClientRect().left;
+  if (px < g.padL - 8 || px > g.W - g.padR + 8) { hideTip(); return; }
+  const day = clamp(Math.round((px - g.padL) / g.plotW * (g.maxDay - 1)) + 1, 1, g.maxDay);
+  const x = g.X(day);
+
+  const cx = p.querySelector(".cx");
+  cx.hidden = false;
+  cx.style.left = x + "px";
+
+  const rows = TRACK_ORDER.filter(tr => !hiddenSeries.has(tr)).map(tr =>
+    `<span><i style="background:var(--${tr})"></i>${TRACK_SHORT[tr]}</span><b>${doneCum[tr][day - 1].toFixed(1)} / ${PLAN_CUM[tr][day - 1].toFixed(1)}h</b>`).join("");
+  const dSum = TRACK_ORDER.reduce((s, tr) => s + doneCum[tr][day - 1], 0);
+  const pSum = TRACK_ORDER.reduce((s, tr) => s + PLAN_CUM[tr][day - 1], 0);
+
+  const tip = p.querySelector(".ctip");
+  tip.innerHTML = `<div class="ctip-h">${fmtDate(addDays(state.start, day - 1))} · day ${day}</div>
+    <div class="ctip-r">${rows}</div>
+    <div class="ctip-f">${dSum.toFixed(1)}h done · ${pSum.toFixed(1)}h planned</div>`;
+  tip.hidden = false;
+  tip.style.left = clamp(x + 14, 6, Math.max(6, g.W - 242)) + "px";
+  tip.style.top = "10px";
+}
+
+$("chart").addEventListener("pointermove", e => {
+  if (e.pointerType === "touch") return;
+  if (!e.target.closest(".cplot")) { hideTip(); return; }
+  showTip(e.clientX);
+});
+$("chart").addEventListener("pointerleave", hideTip);
+$("chart").addEventListener("click", e => {
+  const b = e.target.closest("[data-series]");
+  if (!b) return;
+  const tr = b.dataset.series;
+  if (hiddenSeries.has(tr)) hiddenSeries.delete(tr); else hiddenSeries.add(tr);
+  renderChart();
+});
+
+let chartRz;
+window.addEventListener("resize", () => { clearTimeout(chartRz); chartRz = setTimeout(renderChart, 150); });
+
+function renderGrid() {
+  const t = todayIndex();
+  let html = "";
+  for (const w of WEEKS) {
+    const start = (w.n - 1) * 7 + 1;
+    let tiles = "";
+    for (let n = start; n < start + 7; n++) {
+      const day = dayOf(n);
+      const total = day.tasks.length;
+      const done = dayDone(n);
+      const pct = total ? Math.round(done / total * 100) : 0;
+      const allLocked = day.tasks.every(x => LOCKED.has(x.id));
+      const cls = ["daytile", dayAll(n) ? "complete" : "", n === t ? "today" : "", allLocked ? "locked" : ""].join(" ").trim();
+      tiles += `<button class="${cls}" data-day="${n}" title="Day ${n} — ${day.focus}">
+        ${allLocked ? `<span class="tilelock">${LOCK_SVG}</span>` : ""}
+        <span class="dnum">${n}</span><span class="dpct">${done}/${total}</span>
+        <span class="dbar"><i style="width:${pct}%"></i></span></button>`;
+    }
+    html += `<div class="weekrow"><div class="weeklabel">W${w.n}<br>${w.theme}</div><div class="weekdays">${tiles}</div></div>`;
+  }
+  $("planGrid").innerHTML = html;
+}
+
+function renderAll() {
+  LOCKED = computeLocks();
+  const keep = [$("todayRow").scrollLeft, $("nextRow").scrollLeft];
+  renderHero();
+  renderRows();
+  renderChart();
+  renderGrid();
+  updateNotesBadge();
+  if ($("notesDlg").open) renderNotes();
+  $("todayRow").scrollLeft = keep[0];
+  $("nextRow").scrollLeft = keep[1];
+}
+
+/* ---------- interactions ---------- */
+function toast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove("show"), 2000);
+}
+
+function toggle(id) {
+  const t = TASKS.get(id);
+  if (!t) return;
+  if (LOCKED.has(id)) { toast(`Locked — clear day ${LOCKED.get(id)} ${TRACK_NAME[t.track]} first`); return; }
+  const wasDone = isDone(t);
+  if (wasDone) delete state.done[id]; else state.done[id] = true;
+  save();
+  renderAll();
+  if (!wasDone) {
+    const left = dayOf(todayIndex()).tasks.filter(x => !isDone(x)).length;
+    toast(left === 0 ? "Day cleared. That's how it's done." : `Done · ${left} left today`);
+  } else {
+    toast("Marked not done — your note is kept");
+  }
+}
+
+/* ---------- task briefs ---------- */
+let briefTaskId = null;
+const briefDlg = $("briefDlg");
+const hostOf = url => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
+
+function openBrief(id) {
+  const t = TASKS.get(id);
+  if (!t || !t.brief) return;
+  briefTaskId = id;
+  const done = isDone(t);
+  $("briefKicker").textContent = `${t.label} · Day ${t.day}`;
+  $("briefTitle").textContent = t.title;
+  $("briefMeta").textContent = `${t.meta} · ${TRACK_NAME[t.track]}${done ? " · done" : ""}`;
+  $("briefBody").innerHTML =
+    `<p>${esc(t.brief)}</p>` +
+    (Array.isArray(t.steps) && t.steps.length
+      ? `<ol class="briefsteps">${t.steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol>`
+      : "") +
+    (t.done ? `<p class="briefdone"><b>Done when:</b> ${esc(t.done)}</p>` : "");
+  const links = Array.isArray(t.links) ? t.links : [];
+  $("briefLinks").innerHTML = links.length
+    ? `<h3>Resources</h3>` + links.map(l =>
+        `<a class="brieflink" href="${esc(l.url)}" target="_blank" rel="noopener">
+          <span>${esc(l.label)}</span><em>${esc(hostOf(l.url))}</em>
+        </a>`).join("")
+    : "";
+  $("briefMark").textContent = done ? "Done ✓" : "Mark done";
+  $("briefMark").disabled = done;
+  briefDlg.showModal();
+}
+
+$("briefClose").onclick = () => briefDlg.close();
+$("briefMark").onclick = () => {
+  const id = briefTaskId;
+  briefDlg.close();
+  if (!id) return;
+  const t = TASKS.get(id);
+  if (!t || isDone(t)) return;
+  openNote(id);
+};
+briefDlg.addEventListener("close", () => { briefTaskId = null; });
+
+/* ---------- learning notes ---------- */
+let noteTaskId = null;
+const noteDlg = $("noteDlg");
+const notesDlg = $("notesDlg");
+
+function notePrompt(t) {
+  if (t.kind === "problem") return {
+    label: "How did you approach it — and where did you get stuck?",
+    ph: "Approach: ...\nStuck on: ...\nFix / insight to reuse: ...",
+    hint: "Future you will re-solve this. Write the approach and the stuck point, not the code."
+  };
+  if (t.vid || t.kind === "video") return {
+    label: "What did you learn from this lesson?",
+    ph: "Main idea in one line...\nWhat I'd struggle to explain...\nWhere I'd use it...",
+    hint: "Two honest lines beat ten vague ones."
+  };
+  if (t.kind === "build") return {
+    label: "What did you build — and what broke?",
+    ph: "Built: ...\nBroke: ...\nFixed by: ...",
+    hint: "Capture the bug and the fix; that's the part interviews dig into."
+  };
+  if (t.kind === "career") return {
+    label: "What did you do, and what came out of it?",
+    ph: "Applied to / reached out to: ...\nReply or outcome: ...\nNext follow-up: ...",
+    hint: "Track names and dates — follow-ups are where offers come from."
+  };
+  if (t.kind === "sql") return {
+    label: "What query pattern did you learn?",
+    ph: "Pattern: ...\nGotcha: ...",
+    hint: "Write the shape of the query you'd reuse."
+  };
+  if (t.kind === "lld" || t.kind === "mock") return {
+    label: "What did you design or practise — and what felt weak?",
+    ph: "Did: ...\nWeak spot: ...\nNext time: ...",
+    hint: "Name the weak spot precisely so the next rep fixes it."
+  };
+  return {
+    label: "What did you learn, and what will you reuse?",
+    ph: "What I learned: ...\nWhat I'd do differently: ...",
+    hint: "One or two lines is enough."
+  };
+}
+
+function openNote(id) {
+  const t = TASKS.get(id);
+  if (!t) return;
+  if (LOCKED.has(id) && !isDone(t)) { toast(`Locked — clear day ${LOCKED.get(id)} ${TRACK_NAME[t.track]} first`); return; }
+  noteTaskId = id;
+  const n = noteOf(id);
+  const done = isDone(t);
+  const p = notePrompt(t);
+  const kicker = [TRACK_NAME[t.track], `Day ${t.day}`];
+  if (String(t.label).toUpperCase() !== String(TRACK_NAME[t.track]).toUpperCase()) kicker.push(t.label);
+  $("noteKicker").textContent = kicker.join(" · ");
+  $("noteTitle").textContent = t.title;
+  $("noteLabel").textContent = p.label;
+  const ta = $("noteText");
+  ta.value = n ? n.t : "";
+  ta.placeholder = p.ph;
+  $("noteSave").textContent = done ? "Save note" : "Save & mark done";
+  $("noteSkip").hidden = done;
+  $("noteDelete").hidden = !n;
+  $("noteHint").textContent = p.hint + (n && n.at ? ` Last saved ${n.at}.` : "");
+  if (notesDlg.open) notesDlg.close();
+  noteDlg.showModal();
+  setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 40);
+}
+
+function closeNote() {
+  noteDlg.close();
+  noteTaskId = null;
+}
+
+function commitNote() {
+  const id = noteTaskId;
+  if (!id) return;
+  const t = TASKS.get(id);
+  const wasDone = t ? isDone(t) : true;
+  const txt = $("noteText").value.trim();
+  if (txt) state.notes[id] = { t: txt, at: ptDate() };
+  else delete state.notes[id];
+  if (t && !wasDone) state.done[id] = true;
+  save();
+  closeNote();
+  renderAll();
+  if (!wasDone) {
+    const left = dayOf(todayIndex()).tasks.filter(x => !isDone(x)).length;
+    toast(left === 0 ? "Day cleared. Note saved." : `Saved · ${left} left today`);
+  } else {
+    toast(txt ? "Note saved" : "Note removed");
+  }
+}
+
+function skipNote() {
+  const id = noteTaskId;
+  if (!id) return;
+  const t = TASKS.get(id);
+  if (t && !isDone(t)) state.done[id] = true;
+  save();
+  closeNote();
+  renderAll();
+  toast("Marked done without a note");
+}
+
+function deleteNote() {
+  const id = noteTaskId;
+  if (!id) return;
+  delete state.notes[id];
+  save();
+  closeNote();
+  renderAll();
+  toast("Note deleted");
+}
+
+function updateNotesBadge() {
+  const n = noteCount();
+  const b = $("notesBadge");
+  b.textContent = n > 99 ? "99+" : String(n);
+  b.hidden = n === 0;
+  $("notesBtn").title = n ? `Learning notes (${n})` : "Learning notes";
+}
+
+function renderNotes() {
+  const q = ($("notesSearch").value || "").trim().toLowerCase();
+  const groups = [];
+  let matched = 0;
+  for (const d of DAYS) {
+    const items = [];
+    for (const t of d.tasks) {
+      const n = noteOf(t.id);
+      if (!n) continue;
+      const hay = `${t.title} ${TRACK_NAME[t.track]} ${n.t}`.toLowerCase();
+      if (q && !hay.includes(q)) continue;
+      items.push({ t, n });
+    }
+    if (items.length) { groups.push({ d, items }); matched += items.length; }
+  }
+  const all = noteCount();
+  const daysWith = DAYS.filter(d => d.tasks.some(t => noteOf(t.id))).length;
+  $("notesSub").textContent = q
+    ? `${matched} match${matched === 1 ? "" : "es"} of ${all} note${all === 1 ? "" : "s"}`
+    : `${all} note${all === 1 ? "" : "s"} across ${daysWith} day${daysWith === 1 ? "" : "s"}`;
+
+  if (!groups.length) {
+    $("noteList").innerHTML = `<div class="notes-empty">${q
+      ? "No notes match that search."
+      : "No notes yet. Mark a lesson done and write one honest line about what you learned."}</div>`;
+    return;
+  }
+  $("noteList").innerHTML = groups.map(({ d, items }) => `
+    <div class="notegroup">
+      <div class="notegroup-h"><b>Day ${d.day}</b><span>${esc(d.theme)}</span><span class="ngcount">${items.length} note${items.length === 1 ? "" : "s"}</span></div>
+      ${items.map(({ t, n }) => `
+        <button type="button" class="noteitem" data-note="${t.id}">
+          <span class="ni-top"><i style="--c:${ACCENT[t.track] || "var(--dsa)"}"></i><b>${esc(t.title)}</b><em>${TRACK_NAME[t.track]}</em></span>
+          <span class="ni-body">${esc(n.t)}</span>
+        </button>`).join("")}
+    </div>`).join("");
+}
+
+function openNotes() {
+  $("notesSearch").value = "";
+  renderNotes();
+  notesDlg.showModal();
+  setTimeout(() => $("notesSearch").focus(), 40);
+}
+
+$("notesBtn").onclick = openNotes;
+$("notesClose").onclick = () => notesDlg.close();
+$("notesSearch").addEventListener("input", renderNotes);
+$("noteClose").onclick = closeNote;
+$("noteSave").onclick = commitNote;
+$("noteSkip").onclick = skipNote;
+$("noteDelete").onclick = deleteNote;
+$("noteText").addEventListener("keydown", e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); commitNote(); }
+});
+noteDlg.addEventListener("close", () => { noteTaskId = null; });
+
+document.addEventListener("click", e => {
+  const briefEl = e.target.closest("[data-brief]");
+  if (briefEl) { e.preventDefault(); openBrief(briefEl.dataset.brief); return; }
+
+  const noteEl = e.target.closest("[data-note]");
+  if (noteEl) { e.preventDefault(); openNote(noteEl.dataset.note); return; }
+
+  if (e.target.closest("[data-notes-open]")) { e.preventDefault(); openNotes(); return; }
+
+  const btn = e.target.closest("[data-toggle]");
+  if (btn) {
+    e.preventDefault();
+    const id = btn.dataset.toggle;
+    const t = TASKS.get(id);
+    if (t && !isDone(t)) openNote(id); else toggle(id);
+    return;
+  }
+
+  const tile = e.target.closest("[data-day]");
+  if (tile) { viewDay = +tile.dataset.day; renderAll(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+
+  const seg = e.target.closest("[data-chart]");
+  if (seg) { chartMode = seg.dataset.chart; state.chart = chartMode; save(); renderChart(); return; }
+
+  const arrow = e.target.closest("[data-scroll]");
+  if (arrow) {
+    const row = arrow.closest(".rowsecc").querySelector(".row");
+    row.scrollBy({ left: +arrow.dataset.scroll * 560, behavior: "smooth" });
+  }
+});
+
+$("prevDay").onclick = () => { viewDay = clamp(viewDay - 1, 1, TOTAL_DAYS); renderAll(); };
+$("nextDay").onclick = () => { viewDay = clamp(viewDay + 1, 1, TOTAL_DAYS); renderAll(); };
+$("todayBtn").onclick = () => { viewDay = todayIndex(); renderAll(); };
+$("newQuote").onclick = () => { state.qoff = (state.qoff + 1) % QUOTES.length; save(); renderHero(); };
+$("themeBtn").onclick = () => { applyTheme(state.theme === "light" ? "dark" : "light"); save(); };
+
+/* settings */
+const dlg = $("settings");
+$("settingsBtn").onclick = () => {
+  $("startDate").value = state.start;
+  $("tzInfo").textContent = `Pacific now: ${ptDate()} ${PT_TIME.format(new Date())} · day resets at 00:00 PT`;
+  dlg.showModal();
+};
+$("saveStart").onclick = () => {
+  const v = $("startDate").value;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) { state.start = v; save(); viewDay = todayIndex(); renderAll(); toast("Start date saved"); }
+  dlg.close();
+};
+$("resetBtn").onclick = () => {
+  if (!confirm("Erase all progress and notes? This cannot be undone.")) return;
+  const theme = state.theme;
+  state = defaults();
+  state.theme = theme;
+  save(); viewDay = todayIndex(); renderAll(); dlg.close(); toast("Progress reset");
+};
+$("footReset").onclick = () => $("resetBtn").click();
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `switch56-${ptDate()}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast("Exported");
+}
+$("exportBtn").onclick = exportJSON;
+$("footExport").onclick = exportJSON;
+
+$("importBtn").onclick = () => $("importFile").click();
+$("importFile").onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    const raw = JSON.parse(await f.text());
+    if (!raw || raw.v !== 2 || typeof raw.start !== "string") throw new Error("bad file");
+    state = { v: 2, start: raw.start, done: raw.done || {}, notes: raw.notes && typeof raw.notes === "object" ? raw.notes : {}, qoff: raw.qoff || 0, theme: raw.theme || state.theme, chart: raw.chart === "all" ? "all" : "day" };
+    chartMode = state.chart;
+    save(); applyTheme(state.theme); viewDay = todayIndex(); renderAll(); dlg.close(); toast("Progress imported");
+  } catch (err) { toast("That file isn't a Switch56 export"); }
+  e.target.value = "";
+};
+
+/* reset countdown (Pacific midnight) */
+let lastPt = ptDate();
+function tick() {
+  const parts = PT_TIME.formatToParts(new Date());
+  const get = k => +parts.find(p => p.type === k).value;
+  const left = 86400 - (get("hour") * 3600 + get("minute") * 60 + get("second"));
+  const h = String(Math.floor(left / 3600)).padStart(2, "0");
+  const m = String(Math.floor(left % 3600 / 60)).padStart(2, "0");
+  const s = String(left % 60).padStart(2, "0");
+  $("resetClock").textContent = `${h}:${m}:${s} to reset`;
+  $("resetClock").title = "Day rolls over at 00:00 Pacific (13:30 IST)";
+  if (ptDate() !== lastPt) { lastPt = ptDate(); viewDay = todayIndex(); renderAll(); }
+}
+
+/* scroll progress bar */
+function progressLine() {
+  const h = document.documentElement;
+  const p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
+  $("topline").style.width = (p * 100).toFixed(1) + "%";
+}
+window.addEventListener("scroll", progressLine, { passive: true });
+
+/* ---------- boot ---------- */
+applyTheme(state.theme || "dark");
+viewDay = todayIndex();
+if (!localStorage.getItem(KEY)) save();
+renderAll();
+tick();
+setInterval(tick, 1000);
+progressLine();
+
+</script>
+</body>
+</html>
