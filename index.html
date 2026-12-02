@@ -61,6 +61,13 @@ p{margin:0}
 .brand{font-weight:800;letter-spacing:-.05em;font-size:1.05rem;text-decoration:none}
 .brand span{color:var(--build)}
 .topmid{display:flex;align-items:center;gap:10px;margin-left:auto;margin-right:10px}
+.tabs{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--panel);flex:none}
+.tab{border:0;background:transparent;color:var(--muted);font-size:.72rem;font-weight:750;letter-spacing:.01em;
+  padding:6px 12px;border-radius:7px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background .15s,color .15s}
+.tab:hover{color:var(--text)}
+.tab.active{background:var(--card-b);color:var(--text);box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
+.tabcount{min-width:15px;height:15px;padding:0 4px;border-radius:999px;background:var(--build);color:#0b0b0f;
+  font-size:.53rem;font-weight:800;display:grid;place-items:center;line-height:1}
 .pill{font-size:.72rem;font-weight:700;letter-spacing:.02em;padding:5px 10px;border-radius:999px;
   border:1px solid rgba(255,176,32,.35);color:var(--career);background:rgba(255,176,32,.08);white-space:nowrap}
 .pill.zero{color:var(--muted);border-color:var(--line);background:transparent}
@@ -203,6 +210,11 @@ dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
 }
 @media(max-width:620px){
   .wrap,.topbar-in{width:calc(100% - 28px)}
+  .topbar-in{gap:8px}
+  .topmid{display:none}
+  .brand{font-size:1rem}
+  .tabs{padding:2px}
+  .tab{padding:6px 9px;font-size:.68rem}
   .card{flex-basis:216px;min-height:300px}
   .topmid .pill{display:none}
   .weekrow{grid-template-columns:1fr;gap:4px}
@@ -323,6 +335,51 @@ dialog.notesdlg{width:min(640px,calc(100% - 32px))}
   #noteDlg .field textarea{min-height:150px}
 }
 
+/* ---------- notes tab ---------- */
+.noteitem.is-active{border-color:color-mix(in srgb,var(--build) 55%,transparent);
+  background:color-mix(in srgb,var(--build) 8%,var(--panel2))}
+.noteswrap{width:min(var(--max),calc(100% - 40px));margin:auto;padding:34px 0 60px;position:relative;z-index:1}
+.noteshead{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;flex-wrap:wrap;margin-bottom:20px}
+.noteshead h1{font-size:clamp(2rem,4vw,2.8rem);font-weight:800;letter-spacing:-.045em;margin-top:4px}
+.noteshead-sub{color:var(--muted);font-size:.82rem;margin-top:6px}
+.noteshead .notesearch{max-width:320px;margin:0;flex:none}
+.noteslayout{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}
+.notesindex{position:sticky;top:80px;max-height:calc(100vh - 108px);overflow-y:auto;
+  display:flex;flex-direction:column;gap:16px;padding-right:2px}
+.notesreader{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:26px 30px;min-height:62vh;overflow-wrap:anywhere}
+.readerkicker{font-size:.62rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--c,var(--muted))}
+.readerhead h2{font-size:clamp(1.3rem,2.4vw,1.8rem);line-height:1.2;margin:7px 0 8px}
+.readermeta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.72rem;color:var(--muted);
+  padding-bottom:14px;border-bottom:1px solid var(--line)}
+.readermeta .readermeta-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.notebody{margin-top:16px;color:var(--text);font-size:.92rem;line-height:1.7}
+.notebody h3{font-size:1.05rem;margin:24px 0 8px;letter-spacing:-.02em}
+.notebody h3:first-child{margin-top:0}
+.notebody p{margin:0 0 10px;color:color-mix(in srgb,var(--text) 86%,var(--muted))}
+.notebody ul,.notebody ol{margin:0 0 12px;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.notebody li{color:color-mix(in srgb,var(--text) 90%,var(--muted))}
+.notebody li::marker{color:var(--build)}
+.notebody li.sub{margin-left:16px;list-style:circle;color:var(--muted);font-size:.88rem}
+.notebody code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82em;padding:1px 5px;
+  border-radius:5px;background:var(--card-b);border:1px solid var(--line);color:var(--career)}
+.notebody strong{color:var(--text);font-weight:700}
+.notebody em{color:var(--muted)}
+.notebody a{color:var(--career);text-decoration:underline;text-underline-offset:2px}
+@media(max-width:860px){
+  .noteslayout{grid-template-columns:1fr}
+  .notesindex{position:static;max-height:none;flex-direction:row;overflow-x:auto;padding:0 0 6px;gap:12px}
+  .notegroup{flex:0 0 280px;width:280px;min-width:0}
+  .noteitem{min-width:0}
+  .notesreader{padding:20px}
+}
+@media(max-width:620px){
+  .noteswrap{width:calc(100% - 28px)}
+  .noteshead{align-items:flex-start;flex-direction:column;gap:12px}
+  .noteshead .notesearch{max-width:none;width:100%}
+  .notebody{font-size:.88rem}
+}
+
 /* ---------- task briefs ---------- */
 .summary{font-size:.71rem;line-height:1.45;margin-top:6px;color:color-mix(in srgb,var(--text) 72%,var(--muted));overflow-wrap:anywhere}
 .chip-link{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
@@ -408,6 +465,10 @@ html[data-theme="light"] .ctip{box-shadow:0 14px 34px rgba(40,35,20,.18)}
 <header class="topbar">
   <div class="topbar-in">
     <a class="brand" href="#">SWITCH<span>56</span></a>
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button type="button" class="tab active" data-tab="plan" role="tab" aria-selected="true" aria-controls="planView">Plan</button>
+      <button type="button" class="tab" data-tab="notes" role="tab" aria-selected="false" aria-controls="notesView">Notes<span class="tabcount" id="tabNotesCount" hidden>0</span></button>
+    </nav>
     <div class="topmid">
       <span class="pill zero" id="carryPill">0 carried</span>
       <span class="reset" id="resetClock">--:--:--</span>
@@ -418,7 +479,7 @@ html[data-theme="light"] .ctip{box-shadow:0 14px 34px rgba(40,35,20,.18)}
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="planView" role="tabpanel">
   <section class="hero">
     <div class="hero-left">
       <div class="eyebrow" id="dayEyebrow">Day 1 of 56</div>
@@ -503,6 +564,21 @@ html[data-theme="light"] .ctip{box-shadow:0 14px 34px rgba(40,35,20,.18)}
   </footer>
 </main>
 
+<main class="noteswrap" id="notesView" role="tabpanel" hidden>
+  <div class="noteshead">
+    <div>
+      <p class="eyebrow">Learning notes</p>
+      <h1>Notes</h1>
+      <p class="noteshead-sub" id="notesViewSub">—</p>
+    </div>
+    <input type="search" id="notesViewSearch" class="notesearch" placeholder="Search notes…" autocomplete="off" aria-label="Search notes">
+  </div>
+  <div class="noteslayout">
+    <aside class="notesindex" id="notesIndex" aria-label="Notes by day"></aside>
+    <article class="notesreader" id="notesReader"></article>
+  </div>
+</main>
+
 <div class="toast" id="toast"></div>
 
 <dialog id="settings">
@@ -548,19 +624,6 @@ html[data-theme="light"] .ctip{box-shadow:0 14px 34px rgba(40,35,20,.18)}
   </div>
 </dialog>
 
-<dialog id="notesDlg" class="notesdlg">
-  <div class="modal notesmodal">
-    <div class="modal-head">
-      <div class="notehead">
-        <h2>Learning notes</h2>
-        <p class="sub" id="notesSub">—</p>
-      </div>
-      <button type="button" class="iconbtn" id="notesClose" aria-label="Close">✕</button>
-    </div>
-    <input type="search" id="notesSearch" class="notesearch" placeholder="Search notes…" autocomplete="off" aria-label="Search notes">
-    <div class="notelist" id="noteList"></div>
-  </div>
-</dialog>
 
 <dialog id="briefDlg">
   <div class="modal briefmodal">
@@ -579,6 +642,51 @@ html[data-theme="light"] .ctip{box-shadow:0 14px 34px rgba(40,35,20,.18)}
     </div>
   </div>
 </dialog>
+
+<script type="text/plain" id="seed-d4-spring" data-note-doc="d4-spring-1" data-at="2026-12-02">
+## Client-Server Architecture
+
+*   **Core Model:** Communication pattern where a **Client** (e.g., Browser, Mobile App, Postman) sends *HTTP/HTTPS* requests to a **Server** (the host application) for resources or operations.
+*   **Interaction:** Client initiates request -> Server processes -> Server returns *HTTP* response. Servers also handle authentication and authorization.
+
+## HTTP/HTTPS Protocol
+
+*   **Protocol Role:** Provides a standardized communication language/ruleset for data transfer between client and server.
+*   **Request Structure:** Comprises **Method** (GET, POST, PUT, DELETE, PATCH), **URL/Endpoint**, **Headers** (metadata like *Content-Type* or *Authorization*), and **Body** (payload for operations like POST/PUT).
+*   **Response Structure:** Includes **Status Code** (e.g., 200 OK, 404 Not Found), **Headers**, and **Body** (the actual data payload).
+*   **HTTPS:** An encrypted version of *HTTP* ensuring secure communication.
+
+## Evolution of Java Web Development
+
+*   **Manual Networking (Core Java):** Historically used `java.net` package with `ServerSocket` for listening on specific ports.
+    *   **Drawbacks:** Required manual input stream reading, manual request parsing, manual response building, and manual multi-threading implementation. High volume of boilerplate code.
+*   **Servlets & Servlet Containers:** Introduced to standardize Java web development.
+    *   **Servlet Container (e.g., Tomcat):** Acts as the runtime environment. Handles infrastructure tasks: listening on ports, request parsing, thread management, and delegating to specific *Servlet* classes.
+    *   **Servlet:** A Java class managed by the container to execute business logic based on the request mapping.
+
+## Spring Ecosystem
+
+*   **Spring Framework:** Solves tight coupling issues in large-scale *Servlet*-based enterprise applications. Introduces concepts like **Inversion of Control (IoC)** and **Dependency Injection (DI)** to enable loose coupling.
+*   **Spring Modules:**
+    *   **Spring Core:** The foundation (IoC, DI, Beans).
+    *   **Spring MVC:** Built on top of *Servlets* for web application development.
+    *   **Spring Data:** Simplifies database connectivity (wraps *JDBC*).
+    *   **Spring Security:** Standardized authentication and authorization.
+    *   **Spring AOP:** Aspect-Oriented Programming for cross-cutting concerns.
+*   **Spring Boot:** An opinionated automation layer built on top of the *Spring* framework. Minimizes configuration boilerplate to enable rapid application startup and development.
+
+## Data Access Layer
+
+*   **JDBC (Java Database Connectivity):** The low-level API for direct database interaction via SQL queries.
+*   **JPA (Java Persistence API):** A specification/rulebook for Object-Relational Mapping (ORM).
+*   **Hibernate:** An implementation of *JPA* that abstracts away direct SQL, interacting with the database via *JDBC* internally.
+*   **Flow:** *Spring Data* -> *JPA* -> *Hibernate* -> *JDBC* -> Database.
+
+## Architectural Patterns
+
+*   **Monolithic:** Single codebase handles all application endpoints and business logic.
+*   **Microservices:** Application decomposed into small, independent, specialized services (e.g., Order Service, Payment Service) that communicate with each other over networks.
+</script>
 
 <script id="app">
 /* Generated from the actual playlists — titles, runtimes and video IDs are exact. */
@@ -1089,18 +1197,32 @@ const dayDiff = (a, b) => Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(
 const fmtDate = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const fmtMins = m => m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmtDay = s => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ""));
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : (s || "");
+};
+/* Plain-text excerpt of a markdown-ish note, for card and index previews. */
+const noteText = s => String(s || "")
+  .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, "$1")
+  .replace(/`([^`]+)`/g, "$1")
+  .replace(/[*_#>]/g, "")
+  .replace(/^\s*[-+]\s+/gm, "")
+  .replace(/^\s*\d+[.)]\s+/gm, "")
+  .replace(/->/g, "→")
+  .replace(/\s+/g, " ")
+  .trim();
 
 const TASKS = new Map();
 DAYS.forEach(d => d.tasks.forEach(t => TASKS.set(t.id, t)));
 
 /* ---------- state ---------- */
-function defaults() { return { v: 2, start: ptDate(), done: {}, notes: {}, qoff: 0, theme: "dark", chart: "day" }; }
+function defaults() { return { v: 2, start: ptDate(), done: {}, notes: {}, seeded: {}, qoff: 0, theme: "dark", chart: "day" }; }
 
 function load() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || "null");
     if (!raw || raw.v !== 2 || typeof raw.start !== "string") return defaults();
-    return { v: 2, start: raw.start, done: raw.done || {}, notes: raw.notes && typeof raw.notes === "object" ? raw.notes : {}, qoff: raw.qoff || 0, theme: raw.theme || "dark", chart: raw.chart === "all" ? "all" : "day" };
+    return { v: 2, start: raw.start, done: raw.done || {}, notes: raw.notes && typeof raw.notes === "object" ? raw.notes : {}, seeded: raw.seeded && typeof raw.seeded === "object" ? raw.seeded : {}, qoff: raw.qoff || 0, theme: raw.theme || "dark", chart: raw.chart === "all" ? "all" : "day" };
   } catch (e) { return defaults(); }
 }
 
@@ -1109,6 +1231,28 @@ let viewDay = 1;
 let chartMode = state.chart || "day";
 let LOCKED = new Map();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { } };
+
+/* Seeded lesson notes live in <script type="text/plain" data-note-doc="...">.
+   They are copied into state.notes once, so they behave like every other note:
+   editable, searchable, exportable and deletable. */
+const NOTE_DOCS = {};
+document.querySelectorAll('script[type="text/plain"][data-note-doc]').forEach(el => {
+  NOTE_DOCS[el.dataset.noteDoc] = { body: el.textContent.trim(), at: el.dataset.at || "" };
+});
+function seedNotes() {
+  if (!state.seeded || typeof state.seeded !== "object") state.seeded = {};
+  /* noteSeed was the first-release flag; treat it as "everything current is seeded". */
+  const legacy = state.noteSeed !== undefined;
+  let changed = legacy;
+  delete state.noteSeed;
+  for (const [id, doc] of Object.entries(NOTE_DOCS)) {
+    if (state.seeded[id]) continue;
+    state.seeded[id] = 1;
+    changed = true;
+    if (!legacy && !state.notes[id] && doc.body) state.notes[id] = { t: doc.body, at: doc.at };
+  }
+  if (changed) save();
+}
 
 const isDone = t => !!state.done[t.id];
 
@@ -1211,7 +1355,7 @@ function card(t) {
   const preview = note
     ? `<button type="button" class="card-note" data-note="${t.id}" title="Open your note">
         <span class="cn-k">✎ note</span>
-        <span class="cn-t">${esc(note.t.replace(/\s+/g, " ").slice(0, 180))}${note.t.length > 180 ? "…" : ""}</span>
+        <span class="cn-t">${esc(noteText(note.t).slice(0, 180))}${noteText(note.t).length > 180 ? "…" : ""}</span>
       </button>`
     : "";
   return `<article class="card${done ? " is-done" : ""}${locked ? " is-locked" : ""}${note ? " has-note" : ""}" data-id="${t.id}" style="--accent:${ACCENT[t.track] || "var(--dsa)"}">
@@ -1517,7 +1661,7 @@ function renderAll() {
   renderChart();
   renderGrid();
   updateNotesBadge();
-  if ($("notesDlg").open) renderNotes();
+  if (activeTab === "notes") renderNotesView();
   $("todayRow").scrollLeft = keep[0];
   $("nextRow").scrollLeft = keep[1];
 }
@@ -1592,7 +1736,6 @@ briefDlg.addEventListener("close", () => { briefTaskId = null; });
 /* ---------- learning notes ---------- */
 let noteTaskId = null;
 const noteDlg = $("noteDlg");
-const notesDlg = $("notesDlg");
 
 function notePrompt(t) {
   if (t.kind === "problem") return {
@@ -1635,10 +1778,11 @@ function notePrompt(t) {
 function openNote(id) {
   const t = TASKS.get(id);
   if (!t) return;
-  if (LOCKED.has(id) && !isDone(t)) { toast(`Locked — clear day ${LOCKED.get(id)} ${TRACK_NAME[t.track]} first`); return; }
+  if (LOCKED.has(id) && !isDone(t) && !noteOf(id)) { toast(`Locked — clear day ${LOCKED.get(id)} ${TRACK_NAME[t.track]} first`); return; }
   noteTaskId = id;
   const n = noteOf(id);
   const done = isDone(t);
+  const locked = LOCKED.has(id) && !done;
   const p = notePrompt(t);
   const kicker = [TRACK_NAME[t.track], `Day ${t.day}`];
   if (String(t.label).toUpperCase() !== String(TRACK_NAME[t.track]).toUpperCase()) kicker.push(t.label);
@@ -1648,11 +1792,10 @@ function openNote(id) {
   const ta = $("noteText");
   ta.value = n ? n.t : "";
   ta.placeholder = p.ph;
-  $("noteSave").textContent = done ? "Save note" : "Save & mark done";
-  $("noteSkip").hidden = done;
+  $("noteSave").textContent = done || locked ? "Save note" : "Save & mark done";
+  $("noteSkip").hidden = done || locked;
   $("noteDelete").hidden = !n;
-  $("noteHint").textContent = p.hint + (n && n.at ? ` Last saved ${n.at}.` : "");
-  if (notesDlg.open) notesDlg.close();
+  $("noteHint").textContent = p.hint + (locked ? ` Locked — clear day ${LOCKED.get(id)} ${TRACK_NAME[t.track]} first.` : "") + (n && n.at ? ` Last saved ${fmtDay(n.at)}.` : "");
   noteDlg.showModal();
   setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 40);
 }
@@ -1667,10 +1810,11 @@ function commitNote() {
   if (!id) return;
   const t = TASKS.get(id);
   const wasDone = t ? isDone(t) : true;
+  const locked = t ? LOCKED.has(id) && !wasDone : false;
   const txt = $("noteText").value.trim();
   if (txt) state.notes[id] = { t: txt, at: ptDate() };
   else delete state.notes[id];
-  if (t && !wasDone) state.done[id] = true;
+  if (t && !wasDone && !locked) state.done[id] = true;
   save();
   closeNote();
   renderAll();
@@ -1686,7 +1830,7 @@ function skipNote() {
   const id = noteTaskId;
   if (!id) return;
   const t = TASKS.get(id);
-  if (t && !isDone(t)) state.done[id] = true;
+  if (t && !LOCKED.has(id) && !isDone(t)) state.done[id] = true;
   save();
   closeNote();
   renderAll();
@@ -1706,59 +1850,164 @@ function deleteNote() {
 function updateNotesBadge() {
   const n = noteCount();
   const b = $("notesBadge");
-  b.textContent = n > 99 ? "99+" : String(n);
-  b.hidden = n === 0;
-  $("notesBtn").title = n ? `Learning notes (${n})` : "Learning notes";
+  if (b) {
+    b.textContent = n > 99 ? "99+" : String(n);
+    b.hidden = n === 0;
+  }
+  const tb = $("tabNotesCount");
+  if (tb) {
+    tb.textContent = n > 99 ? "99+" : String(n);
+    tb.hidden = n === 0;
+  }
+  if ($("notesBtn")) $("notesBtn").title = n ? `Learning notes (${n})` : "Learning notes";
 }
 
-function renderNotes() {
-  const q = ($("notesSearch").value || "").trim().toLowerCase();
-  const groups = [];
-  let matched = 0;
+/* ---------- notes tab ---------- */
+let activeTab = "plan";
+let selectedNoteId = null;
+
+function setTab(tab) {
+  activeTab = tab === "notes" ? "notes" : "plan";
+  document.querySelectorAll("[data-tab]").forEach(b => {
+    const on = b.dataset.tab === activeTab;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  $("planView").hidden = activeTab !== "plan";
+  $("notesView").hidden = activeTab !== "notes";
+  if (activeTab === "notes") renderNotesView();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function openNotes() { setTab("notes"); }
+
+function noteInline(s) {
+  let t = esc(s);
+  t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  t = t.replace(/`([^`]+)`/g, "<code>$1</code>");
+  t = t.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  t = t.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+  return t;
+}
+
+/* A deliberately small markdown subset: ## headings, bullets, numbered
+   lists, **bold**, *italic*, `code`, [links](url) and -> arrows. */
+function formatNote(src) {
+  const lines = String(src).replace(/\r\n?/g, "\n").replace(/\\?->/g, "→").split("\n");
+  const html = [];
+  let list = null;
+  let para = [];
+  const closeList = () => { if (list) { html.push(`</${list}>`); list = null; } };
+  const flush = () => { if (para.length) { html.push(`<p>${noteInline(para.join(" "))}</p>`); para = []; } };
+  const openList = kind => { if (list !== kind) { closeList(); html.push(`<${kind}>`); list = kind; } };
+  for (const raw of lines) {
+    const line = raw.replace(/\s+$/, "");
+    if (!line.trim()) { flush(); closeList(); continue; }
+    let m;
+    if ((m = line.match(/^\s*#{2,4}\s+(.+)$/))) {
+      flush(); closeList(); html.push(`<h3>${noteInline(m[1])}</h3>`); continue;
+    }
+    if ((m = line.match(/^(\s*)[*+-]\s+(.+)$/))) {
+      flush(); openList("ul");
+      html.push(`<li${m[1].length >= 2 ? ' class="sub"' : ""}>${noteInline(m[2])}</li>`);
+      continue;
+    }
+    if ((m = line.match(/^(\s*)\d+[.)]\s+(.+)$/))) {
+      flush(); openList("ol");
+      html.push(`<li${m[1].length >= 2 ? ' class="sub"' : ""}>${noteInline(m[2])}</li>`);
+      continue;
+    }
+    closeList(); para.push(line.trim());
+  }
+  flush(); closeList();
+  return html.join("\n");
+}
+
+function notesInOrder(q) {
+  const rows = [];
+  const needle = (q || "").trim().toLowerCase();
   for (const d of DAYS) {
-    const items = [];
     for (const t of d.tasks) {
       const n = noteOf(t.id);
       if (!n) continue;
       const hay = `${t.title} ${TRACK_NAME[t.track]} ${n.t}`.toLowerCase();
-      if (q && !hay.includes(q)) continue;
-      items.push({ t, n });
+      if (needle && !hay.includes(needle)) continue;
+      rows.push({ t, n, d });
     }
-    if (items.length) { groups.push({ d, items }); matched += items.length; }
   }
-  const all = noteCount();
-  const daysWith = DAYS.filter(d => d.tasks.some(t => noteOf(t.id))).length;
-  $("notesSub").textContent = q
-    ? `${matched} match${matched === 1 ? "" : "es"} of ${all} note${all === 1 ? "" : "s"}`
-    : `${all} note${all === 1 ? "" : "s"} across ${daysWith} day${daysWith === 1 ? "" : "s"}`;
-
-  if (!groups.length) {
-    $("noteList").innerHTML = `<div class="notes-empty">${q
-      ? "No notes match that search."
-      : "No notes yet. Mark a lesson done and write one honest line about what you learned."}</div>`;
-    return;
-  }
-  $("noteList").innerHTML = groups.map(({ d, items }) => `
-    <div class="notegroup">
-      <div class="notegroup-h"><b>Day ${d.day}</b><span>${esc(d.theme)}</span><span class="ngcount">${items.length} note${items.length === 1 ? "" : "s"}</span></div>
-      ${items.map(({ t, n }) => `
-        <button type="button" class="noteitem" data-note="${t.id}">
-          <span class="ni-top"><i style="--c:${ACCENT[t.track] || "var(--dsa)"}"></i><b>${esc(t.title)}</b><em>${TRACK_NAME[t.track]}</em></span>
-          <span class="ni-body">${esc(n.t)}</span>
-        </button>`).join("")}
-    </div>`).join("");
+  return rows;
 }
 
-function openNotes() {
-  $("notesSearch").value = "";
-  renderNotes();
-  notesDlg.showModal();
-  setTimeout(() => $("notesSearch").focus(), 40);
+function renderNotesView() {
+  const q = ($("notesViewSearch").value || "").trim();
+  const rows = notesInOrder(q);
+  const all = noteCount();
+  const daysWith = new Set(rows.map(r => r.t.day)).size;
+  $("notesViewSub").textContent = q
+    ? `${rows.length} match${rows.length === 1 ? "" : "es"} of ${all} note${all === 1 ? "" : "s"}`
+    : `${all} note${all === 1 ? "" : "s"} across ${daysWith} day${daysWith === 1 ? "" : "s"} · in day order`;
+
+  if (!rows.length) {
+    $("notesIndex").innerHTML = `<div class="notes-empty">${q ? "No notes match that search." : "No notes yet. Mark a lesson done and write one honest line about what you learned."}</div>`;
+    $("notesReader").innerHTML = `<div class="notes-empty">${q ? "Nothing matches that search." : "Your notes will appear here, in day order."}</div>`;
+    selectedNoteId = null;
+    return;
+  }
+  if (!rows.some(r => r.t.id === selectedNoteId)) selectedNoteId = rows[0].t.id;
+
+  const groups = [];
+  for (const r of rows) {
+    let g = groups.find(x => x.day === r.t.day);
+    if (!g) groups.push(g = { day: r.t.day, theme: r.d.theme, items: [] });
+    g.items.push(r);
+  }
+  $("notesIndex").innerHTML = groups.map(g => `
+    <div class="notegroup">
+      <div class="notegroup-h"><b>Day ${g.day}</b><span>${esc(g.theme)}</span><span class="ngcount">${g.items.length}</span></div>
+      ${g.items.map(({ t, n }) => `
+        <button type="button" class="noteitem${t.id === selectedNoteId ? " is-active" : ""}" data-note-view="${t.id}">
+          <span class="ni-top"><i style="--c:${ACCENT[t.track] || "var(--dsa)"}"></i><b>${esc(t.title)}</b><em>${TRACK_NAME[t.track]}</em></span>
+          <span class="ni-body">${esc(noteText(n.t).slice(0, 180))}</span>
+        </button>`).join("")}
+    </div>`).join("");
+
+  renderNoteReader();
+}
+
+function renderNoteReader() {
+  const t = TASKS.get(selectedNoteId);
+  const n = t ? noteOf(t.id) : null;
+  if (!t || !n) {
+    $("notesReader").innerHTML = `<div class="notes-empty">Select a note on the left.</div>`;
+    return;
+  }
+  const kicker = [TRACK_NAME[t.track], `Day ${t.day}`];
+  if (String(t.label).toUpperCase() !== String(TRACK_NAME[t.track]).toUpperCase()) kicker.push(t.label);
+  const open = t.href ? `<a class="btn" href="${esc(t.href)}" target="_blank" rel="noopener">Open lesson ↗</a>` : "";
+  $("notesReader").innerHTML = `
+    <div class="readerhead" style="--c:${ACCENT[t.track] || "var(--dsa)"}">
+      <div class="readerkicker">${esc(kicker.join(" · "))}</div>
+      <h2>${esc(t.title)}</h2>
+      <div class="readermeta">
+        <span>${n.at ? `Saved ${esc(fmtDay(n.at))}` : "Note"}</span>
+        <div class="readermeta-actions">
+          <button type="button" class="btn" data-note="${t.id}">Edit note</button>
+          ${open}
+        </div>
+      </div>
+    </div>
+    <div class="notebody">${formatNote(n.t)}</div>`;
 }
 
 $("notesBtn").onclick = openNotes;
-$("notesClose").onclick = () => notesDlg.close();
-$("notesSearch").addEventListener("input", renderNotes);
+$("notesViewSearch").addEventListener("input", renderNotesView);
+$("notesIndex").addEventListener("click", e => {
+  const el = e.target.closest("[data-note-view]");
+  if (!el) return;
+  selectedNoteId = el.dataset.noteView;
+  renderNotesView();
+});
+document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
 $("noteClose").onclick = closeNote;
 $("noteSave").onclick = commitNote;
 $("noteSkip").onclick = skipNote;
@@ -1822,6 +2071,7 @@ $("resetBtn").onclick = () => {
   const theme = state.theme;
   state = defaults();
   state.theme = theme;
+  state.seeded = Object.fromEntries(Object.keys(NOTE_DOCS).map(k => [k, 1]));
   save(); viewDay = todayIndex(); renderAll(); dlg.close(); toast("Progress reset");
 };
 $("footReset").onclick = () => $("resetBtn").click();
@@ -1845,8 +2095,9 @@ $("importFile").onchange = async e => {
   try {
     const raw = JSON.parse(await f.text());
     if (!raw || raw.v !== 2 || typeof raw.start !== "string") throw new Error("bad file");
-    state = { v: 2, start: raw.start, done: raw.done || {}, notes: raw.notes && typeof raw.notes === "object" ? raw.notes : {}, qoff: raw.qoff || 0, theme: raw.theme || state.theme, chart: raw.chart === "all" ? "all" : "day" };
+    state = { v: 2, start: raw.start, done: raw.done || {}, notes: raw.notes && typeof raw.notes === "object" ? raw.notes : {}, seeded: raw.seeded && typeof raw.seeded === "object" ? raw.seeded : {}, qoff: raw.qoff || 0, theme: raw.theme || state.theme, chart: raw.chart === "all" ? "all" : "day" };
     chartMode = state.chart;
+    seedNotes();
     save(); applyTheme(state.theme); viewDay = todayIndex(); renderAll(); dlg.close(); toast("Progress imported");
   } catch (err) { toast("That file isn't a Switch56 export"); }
   e.target.value = "";
@@ -1877,6 +2128,7 @@ window.addEventListener("scroll", progressLine, { passive: true });
 /* ---------- boot ---------- */
 applyTheme(state.theme || "dark");
 viewDay = todayIndex();
+seedNotes();
 if (!localStorage.getItem(KEY)) save();
 renderAll();
 tick();

@@ -24,7 +24,8 @@ Chrome, Brave, Edge and Firefox persist fine straight from the file.
 - **Quote of the day** — 33 switch-specific lines; "another →" cycles them.
 - **Light / dark theme** — the ☀/☾ button in the header. Your choice is remembered.
 - **Card thumbnails** — real YouTube stills for videos, icon art for problems and drills.
-- **Learning notes** — every **Done** asks for a note first: what you learned from a video, or how you approached a problem and where you got stuck. Notes show on the card and in a lesson-wise library (✎ in the header), searchable across all 56 days.
+- **Learning notes** — every **Done** asks for a note first: what you learned from a video, or how you approached a problem and where you got stuck. Notes show on the card and in a **Notes** tab, ordered by day, searchable across all 56 days.
+- **Notes tab** — long-form lesson notes in a reader view: a day index on the left, the formatted note on the right. Pasted lesson notes (like the Java Day 4 Spring note) live here alongside your per-task notes.
 - **Briefs and resources** — Build and LLD cards carry a one-line summary, a **Brief** button with the full goal, numbered steps and a "done when" check, plus curated links. Days 1–3 for now.
 
 ## Locking
@@ -44,10 +45,20 @@ Ticking **Done** opens a note box before the task is marked complete. The prompt
 Buttons: **Save & mark done**, **Mark done without note**, or **Delete note** when one exists. `Ctrl`/`Cmd` + `Enter` saves.
 
 - A saved note appears on the card as a small preview. Click it (or the **Note** button) to re-read or edit.
-- The **✎** button in the header opens the notes library, grouped by day and searchable by lesson title or note text.
 - **Undo** keeps the note, so you can revisit a lesson without losing what you wrote. **Delete note** removes only the text.
 - Notes travel with **Export / Import** and survive reloads.
-- An AI review of your notes ("what am I missing, what did I skip?") is planned for a later version; the notes are stored in a shape that can be sent to a model as-is.
+
+### Notes tab
+
+The **Notes** tab (next to **Plan** in the header, or ✎) is the reading surface for all of them:
+
+- **Index on the left** — every note grouped by day, in day order, with the lesson title and a two-line excerpt.
+- **Reader on the right** — the full note with headings, bullets, inline code, bold key terms and `→` flows rendered from a small Markdown subset (`##`, `-`, `1.`, `**bold**`, `*italic*`, `` `code` ``).
+- **Search** filters by lesson title, subject or note text; the index and reader stay in sync.
+- **Edit note** jumps straight to the note box; **Open lesson** goes to the video or problem.
+- **Long-form lesson notes** live here too. The Java Day 4 *Spring* note is seeded into the day-4 Spring lesson on first load, so it reads like any other note and can be edited or deleted.
+
+A note on a still-locked lesson can be read and edited (the seeded note is visible from Day 1), but it cannot be marked done until the earlier days of that subject are cleared.
 
 ## Briefs and resources
 
@@ -78,7 +89,8 @@ Everything lives in `localStorage` under `switch56.v2`:
   },
   "qoff": 0,
   "theme": "dark",
-  "chart": "day"
+  "chart": "day",
+  "seeded": { "d4-spring-1": 1 }
 }
 ```
 
@@ -86,6 +98,7 @@ Everything lives in `localStorage` under `switch56.v2`:
 - **Export** writes `switch56-YYYY-MM-DD.json`. **Import** restores it on another machine.
 - **Start date** (Settings) sets which PT date is Day 1. Changing it re-maps every task; completed task IDs stay valid.
 - `notes` is keyed by task ID; each entry is `{ "t": "text", "at": "YYYY-MM-DD" }`. Notes are optional, so old exports without this key still import.
+- `seeded` is a per-note map of bundled lesson notes already applied (currently the Day 4 Spring note). Deleting one keeps it deleted; adding a new bundled note in a later version still reaches an existing browser.
 - `theme` and `chart` only remember your display preferences; deleting them is harmless.
 
 ## What's inside
